@@ -1,0 +1,2705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArcDigital - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Add jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Add Chart.js for analytics -->
+    <style>
+        /* Existing styles */
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        .notification {
+            animation: fadeInOut 3s ease-in-out;
+        }
+        @keyframes fadeInOut {
+            0%, 100% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            10%, 90% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .modal-content {
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .order-modal {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        /* Updated 2D Carousel Styles */
+        .carousel-container {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 300px;
+        }
+        .carousel-slide {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+            width: 100%;
+        }
+        .carousel-item {
+            flex: 0 0 33.33%;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        .carousel-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        @media (max-width: 768px) {
+            .carousel-item {
+                flex: 0 0 50%;
+            }
+        }
+        @media (max-width: 480px) {
+            .carousel-item {
+                flex: 0 0 100%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Sidebar (unchanged) -->
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-64 bg-white shadow-lg z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold text-gray-800">ArcDigital</h2>
+                <button id="closeSidebar" class="lg:hidden text-gray-600 hover:text-gray-800" aria-label="Close sidebar">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <nav class="space-y-2">
+                <h3 class="text-xs font-semibold text-gray-500 uppercase mb-3">Admin Panel</h3>
+                <a href="#" id="dashboardLink" class="flex items-center px-4 py-3 text-gray-700 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="#" id="usersLink" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v1m-7 0a3 3 0 01-5.356 1.857M7 20H2v-2a3 3 0 005.356-1.857M7 20H2v-2a3 3 0 005.356-1.857m7.287 0a3 3 0 015.356 1.857M12 12a4 4 0 110-8 4 4 0 010 8z"></path>
+                    </svg>
+                    Users
+                </a>
+                <a href="#" id="productsLink" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2M4 13h2m8-8v4m-4-4v4m-4-4v4"></path>
+                    </svg>
+                    Products
+                </a>
+                <a href="#" id="categoriesLink" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h18M3 12h18M3 17h18"></path>
+                    </svg>
+                    Categories
+                </a>
+                <a href="#" id="ordersLink" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                    </svg>
+                    Orders
+                </a>
+                <a href="#" id="analyticsLink" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 012-2h2a2 2 0 012 2v12a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    Analytics
+                </a>
+                <a href="#" id="settingsLink" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065z"></path>
+                    </svg>
+                    Settings
+                </a>
+            </nav>
+            <div class="mt-8">
+                <a href="index.html" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition w-full">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to Store
+                </a>
+            </div>
+            <div class="mt-4">
+                <button id="logoutBtn" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition w-full">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                    Logout
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="lg:ml-64">
+        <header class="bg-white shadow-sm sticky top-0 z-30">
+            <div class="px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button id="menuBtn" class="lg:hidden text-gray-600 hover:text-gray-800" aria-label="Open sidebar">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+                        <h1 class="text-xl font-bold text-gray-800">Admin Dashboard</h1>
+                    </div>
+                    <div class="text-sm text-gray-600">
+                        Welcome, <span id="adminName" class="font-semibold">Admin</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <!-- Dashboard Section -->
+            <section id="dashboardSection" class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Dashboard Overview</h2>
+                <!-- 2D Carousel -->
+                <div class="mb-12">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Featured Products</h3>
+                    <div class="carousel-container">
+                        <div id="carousel" class="carousel-slide"></div>
+                    </div>
+                    <div class="flex justify-center space-x-4 mt-4">
+                        <button id="prevCarousel" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">Previous</button>
+                        <button id="nextCarousel" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">Next</button>
+                    </div>
+                </div>
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2M4 13h2m8-8v4m-4-4v4m-4-4v4"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">
+                                    Total Products
+                                </p>
+                                <p id="totalProducts" class="text-2xl font-semibold text-gray-800">
+                                    0
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">
+                                    Total Orders
+                                </p>
+                                <p id="totalOrders" class="text-2xl font-semibold text-gray-800">
+                                    0
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">
+                                    Total Revenue
+                                </p>
+                                <p id="totalRevenue" class="text-2xl font-semibold text-gray-800">
+                                    $0.00
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">
+                                    Total Users
+                                </p>
+                                <p id="totalUsers" class="text-2xl font-semibold text-gray-800">
+                                    0
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Recent Activity -->
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">Recent Activity</h3>
+                        <div class="space-x-2">
+                            <button id="deleteSelectedBtn" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition disabled:bg-gray-400" disabled>Delete Selected</button>
+                            <button id="generatePDFBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Generate PDF</button>
+                        </div>
+                    </div>
+                    <div id="recentActivity" class="space-y-4"></div>
+                </div>
+
+                <!-- Bulk Delete Orders Confirmation Modal -->
+                <div id="deleteBulkOrdersModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+                    <div class="bg-white rounded-lg max-w-md w-full p-6 modal-content">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-xl font-bold text-gray-800">Confirm Bulk Deletion</h2>
+                            <button id="closeDeleteBulkOrdersModal" class="text-gray-600 hover:text-gray-800" aria-label="Close bulk delete orders modal">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-gray-600 mb-6">
+                            Are you sure you want to delete the selected orders? This action cannot be undone.
+                        </p>
+                        <div class="flex justify-end space-x-4">
+                            <button id="cancelDeleteBulkOrders" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                            <button id="confirmDeleteBulkOrders" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- User Management -->
+            <section id="usersSection" class="mb-8 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">User Management</h2>
+                <!-- Seller Applications -->
+                <div class="bg-white rounded-lg shadow p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Seller Applications</h3>
+                    <div id="sellerApplications" class="space-y-4"></div>
+                </div>
+                <!-- All Users -->
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <div id="usersTable" class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Category Management -->
+            <section id="categoriesSection" class="mb-8 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Category Management</h2>
+                <div class="bg-white rounded-lg shadow p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Add New Category</h3>
+                    <form id="categoryForm" class="space-y-4">
+                        <div>
+                            <label for="categoryName" class="block text-sm font-medium text-gray-700">Category Name</label>
+                            <input type="text" id="categoryName" name="categoryName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Category name">
+                        </div>
+                        <div class="flex justify-end space-x-4">
+                            <button type="button" id="cancelCategory" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Add Category</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <div id="categoriesTable" class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categoriesTableBody" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Management -->
+            <section id="productsSection" class="mb-8 hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Product Management</h2>
+                    <div class="flex items-center space-x-4">
+                        <input type="text" id="productSearch" placeholder="Search products..." class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Search products">
+                        <select id="categoryFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Filter by category">
+                            <option value="all">All Categories</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <div id="productsTable" class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price (USD)</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price (LRD)</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Seller</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Orders Management -->
+            <section id="ordersSection" class="mb-8 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Order Management</h2>
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <div id="ordersTable" class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analyticsSection" class="mb-8 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Analytics</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Revenue Over Time</h3>
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Top Categories</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Key Metrics</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">
+                                Pending Orders
+                            </p>
+                            <p id="pendingOrders" class="text-xl font-semibold text-gray-800">
+                                0
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">
+                                Completed Orders
+                            </p>
+                            <p id="completedOrders" class="text-xl font-semibold text-gray-800">
+                                0
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">
+                                Pending Revenue
+                            </p>
+                            <p id="pendingRevenue" class="text-xl font-semibold text-gray-800">
+                                $0.00
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settingsSection" class="mb-8 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Settings</h2>
+                <div class="bg-white rounded-lg shadow p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Update Admin Profile</h3>
+                    <form id="adminSettingsForm" class="space-y-4">
+                        <div>
+                            <label for="adminNameInput" class="block text-sm font-medium text-gray-700">Name</label>
+                            <input type="text" id="adminNameInput" name="name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Admin name">
+                        </div>
+                        <div>
+                            <label for="adminPicture" class="block text-sm font-medium text-gray-700">Profile Picture</label>
+                            <input type="file" id="adminPicture" name="picture" accept="image/*" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Profile picture upload">
+                            <img id="adminPicturePreview" class="mt-2 w-24 h-24 object-cover rounded-full hidden" src="" alt="Profile picture preview">
+                        </div>
+                        <div>
+                            <label for="adminPassword" class="block text-sm font-medium text-gray-700">New Password (leave blank to keep current)</label>
+                            <input type="password" id="adminPassword" name="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Admin password">
+                        </div>
+                        <div class="flex justify-end space-x-4">
+                            <button type="button" id="cancelSettings" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Update Profile</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Set Exchange Rate (USD to LRD)</h3>
+                    <form id="exchangeRateForm" class="space-y-4">
+                        <div>
+                            <label for="exchangeRate" class="block text-sm font-medium text-gray-700">Exchange Rate (1 USD = ? LRD)</label>
+                            <input type="number" id="exchangeRate" name="exchangeRate" step="0.01" min="1" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Exchange rate">
+                        </div>
+                        <div class="flex justify-end space-x-4">
+                            <button type="button" id="cancelExchangeRate" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Update Exchange Rate</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Delete User Confirmation Modal -->
+    <div id="deleteUserModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6 modal-content">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-gray-800">Confirm Deletion</h2>
+                <button id="closeDeleteUserModal" class="text-gray-600 hover:text-gray-800" aria-label="Close delete user modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <p class="text-gray-600 mb-6">
+                Are you sure you want to delete this user? This action cannot be undone.
+            </p>
+            <div class="flex justify-end space-x-4">
+                <button id="cancelDeleteUser" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                <button id="confirmDeleteUser" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6 modal-content">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-gray-800">Edit User</h2>
+                <button id="closeEditUserModal" class="text-gray-600 hover:text-gray-800" aria-label="Close edit user modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="editUserForm" class="space-y-4">
+                <div>
+                    <label for="editUserName" class="block text-sm font-medium text-gray-700">Name</label>
+                    <input type="text" id="editUserName" name="name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="User name">
+                </div>
+                <div>
+                    <label for="editUserEmail" class="block text-sm font-medium text-gray-700">Email</label>
+                    <input type="email" id="editUserEmail" name="email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="User email">
+                </div>
+                <div>
+                    <label for="editUserRole" class="block text-sm font-medium text-gray-700">Role</label>
+                    <select id="editUserRole" name="role" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="User role">
+                        <option value="customer">Customer</option>
+                        <option value="seller">Seller</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="editUserStatus" class="block text-sm font-medium text-gray-700">Status</label>
+                    <select id="editUserStatus" name="status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="User status">
+                        <option value="approved">Approved</option>
+                        <option value="pending">Pending</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-4">
+                    <button type="button" id="cancelEditUser" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Product Confirmation Modal -->
+    <div id="deleteProductModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6 modal-content">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-gray-800">Confirm Deletion</h2>
+                <button id="closeDeleteProductModal" class="text-gray-600 hover:text-gray-800" aria-label="Close delete product modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <p class="text-gray-600 mb-6">
+                Are you sure you want to delete this product? This action cannot be undone.
+            </p>
+            <div class="flex justify-end space-x-4">
+                <button id="cancelDeleteProduct" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                <button id="confirmDeleteProduct" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Category Confirmation Modal -->
+    <div id="deleteCategoryModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6 modal-content">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-gray-800">Confirm Deletion</h2>
+                <button id="closeDeleteCategoryModal" class="text-gray-600 hover:text-gray-800" aria-label="Close delete category modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <p class="text-gray-600 mb-6">
+                Are you sure you want to delete this category? Products in this category will be uncategorized.
+            </p>
+            <div class="flex justify-end space-x-4">
+                <button id="cancelDeleteCategory" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                <button id="confirmDeleteCategory" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="order-modal p-6 modal-content">
+            <div class="flex items-center justify-between mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-t-lg">
+                <h2 class="text-2xl font-bold text-gray-800">Order Details</h2>
+                <button id="closeOrderModal" class="text-gray-600 hover:text-gray-800" aria-label="Close order modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Bulk Delete Orders Confirmation Modal -->
+            <div id="deleteBulkOrdersModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+                <div class="bg-white rounded-lg max-w-md w-full p-6 modal-content">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold text-gray-800">Confirm Bulk Deletion</h2>
+                        <button id="closeDeleteBulkOrdersModal" class="text-gray-600 hover:text-gray-800" aria-label="Close bulk delete orders modal">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="text-gray-600 mb-6">
+                        Are you sure you want to delete the selected orders? This action cannot be undone.
+                    </p>
+                    <div class="flex justify-end space-x-4">
+                        <button id="cancelDeleteBulkOrders" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                        <button id="confirmDeleteBulkOrders" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Delete</button>
+                    </div>
+                </div>
+            </div>
+            <div id="orderContent" class="space-y-4"></div>
+            <div class="mt-6 flex justify-end space-x-4">
+                <button id="updateOrderStatusPending" class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition hidden">Set Pending</button>
+                <button id="updateOrderStatusCompleted" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition hidden">Set Completed</button>
+                <button id="closeOrderDetailsBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let sellerOrders = JSON.parse(localStorage.getItem('sellerOrders')) || [];
+        let notifications = JSON.parse(localStorage.getItem('sellerNotifications')) || [];
+        let categories = JSON.parse(localStorage.getItem('categories')) || [];
+        let currentDeletingUserId = null;
+        let currentEditingUserId = null;
+        let currentDeletingProductId = null;
+        let currentDeletingCategoryId = null;
+        let currentOrderId = null;
+        let currentSection = 'dashboard';
+        let currentAdminId = null;
+        let exchangeRate = parseFloat(localStorage.getItem('exchangeRate')) || 195;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                checkAdminAuth();
+                setup2DCarousel();
+                updateDashboardStats();
+                renderSellerApplications();
+                renderUsersTable();
+                renderCategoriesTable();
+                updateCategoryFilter();
+                renderProductsTable();
+                renderOrdersTable();
+                setupNavigation();
+                setupDeleteUserModal();
+                setupEditUserModal();
+                setupDeleteProductModal();
+                setupDeleteCategoryModal();
+                setupCategoryManagement();
+                setupOrderModal();
+                setupSettings();
+                setupProductSearchAndFilter();
+                updateExchangeRateInput();
+                setupAnalytics();
+                setupDeleteBulkModal();
+                checkDeliveryNotifications();
+
+                // Setup PDF generation
+                document.getElementById('generatePDFBtn').addEventListener('click', generateActivityPDF);
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showNotification('An error occurred during initialization. Please try again.');
+            }
+        });
+
+        // Check Admin Auth
+        function checkAdminAuth() {
+            try {
+                const isLoggedIn = JSON.parse(localStorage.getItem('isLoggedIn')) || false;
+                const userRole = localStorage.getItem('userRole');
+                const userEmail = localStorage.getItem('userEmail');
+
+                if (!isLoggedIn || userRole !== 'admin') {
+                    showNotification('Please log in as an admin to access the dashboard.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const user = users.find(u => u.email === userEmail);
+                if (!user) {
+                    localStorage.setItem('isLoggedIn', 'false');
+                    localStorage.removeItem('userRole');
+                    localStorage.removeItem('userEmail');
+                    showNotification('Admin account not found. Please log in again.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                currentAdminId = user.id;
+                document.getElementById('adminName').textContent = user.name;
+            } catch (error) {
+                console.error('Error checking admin auth:', error);
+                showNotification('Failed to authenticate admin.');
+            }
+        }
+
+        // Convert Price
+        function convertPrice(price, currency) {
+            try {
+                return currency === 'USD' ? price: price * exchangeRate;
+            } catch (error) {
+                console.error('Error converting price:', error);
+                return price;
+            }
+        }
+
+
+        function trapFocus(modal) {
+            const focusableElements = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            const firstElement = focusableElements[0];
+            const lastElement = focusableElements[focusableElements.length - 1];
+
+            modal.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    if (e.shiftKey && document.activeElement === firstElement) {
+                        e.preventDefault();
+                        lastElement.focus();
+                    } else if (!e.shiftKey && document.activeElement === lastElement) {
+                        e.preventDefault();
+                        firstElement.focus();
+                    }
+                }
+            });
+        }
+
+        // Call trapFocus when opening modals, e.g., in viewOrder:
+        document.getElementById('orderModal').classList.remove('hidden');
+        trapFocus(document.getElementById('orderModal'));
+
+        // 2D Carousel Setup
+        function setup2DCarousel() {
+            try {
+                const carousel = document.getElementById('carousel');
+                let currentIndex = 0;
+                const featuredProducts = products.filter(p => p.featured);
+
+                if (featuredProducts.length === 0) {
+                    carousel.innerHTML = '<p class="text-center text-gray-500 py-4">No featured products available</p>';
+                    return;
+                }
+
+                carousel.innerHTML = featuredProducts.map(product => `
+                    <div class="carousel-item">
+                    <img src="${product.image}" alt="${product.name}">
+                    <p class="text-center text-sm font-medium text-gray-800 mt-2">${product.name}</p>
+                    <p class="text-center text-sm text-gray-600">$${product.price.toFixed(2)}</p>
+                    </div>
+                    `).join('');
+
+                const items = carousel.children;
+                const itemCount = items.length;
+                const itemWidth = 100 / 3; // Show 3 items at a time on desktop
+
+                function updateCarousel() {
+                    carousel.style.transform = `translateX(-${currentIndex * itemWidth}%)`;
+                }
+
+                document.getElementById('prevCarousel').addEventListener('click', () => {
+                    currentIndex = (currentIndex - 1 + itemCount) % itemCount;
+                    updateCarousel();
+                });
+
+                document.getElementById('nextCarousel').addEventListener('click', () => {
+                    currentIndex = (currentIndex + 1) % itemCount;
+                    updateCarousel();
+                });
+
+                window.addEventListener('resize', () => {
+                    updateCarousel();
+                });
+            } catch (error) {
+                console.error('Error setting up 2D carousel:', error);
+                showNotification('Failed to initialize product carousel.');
+            }
+        }
+
+        // Update Dashboard Stats
+        function updateDashboardStats() {
+            try {
+                document.getElementById('totalProducts').textContent = products.length;
+                document.getElementById('totalOrders').textContent = sellerOrders.length;
+                const completedRevenue = sellerOrders
+                .filter(o => o.status === 'completed')
+                .reduce((sum, order) => sum + order.items.reduce((itemSum, item) => itemSum + item.price * item.quantity, 0), 0);
+                document.getElementById('totalRevenue').textContent = `$${completedRevenue.toFixed(2)}`;
+                document.getElementById('totalUsers').textContent = users.length;
+                updateRecentActivity();
+                updateAnalytics();
+            } catch (error) {
+                console.error('Error updating dashboard stats:', error);
+                showNotification('Failed to update dashboard stats.');
+            }
+        }
+
+
+
+        // Setup Navigation
+        function setupNavigation() {
+            try {
+                document.getElementById('dashboardLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('dashboard');
+                });
+                document.getElementById('usersLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('users');
+                });
+                document.getElementById('productsLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('products');
+                });
+                document.getElementById('categoriesLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('categories');
+                });
+                document.getElementById('ordersLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('orders');
+                });
+                document.getElementById('analyticsLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('analytics');
+                });
+                document.getElementById('settingsLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('settings');
+                    loadAdminSettingsForm();
+                });
+
+                document.getElementById('logoutBtn').addEventListener('click', () => {
+                    try {
+                        localStorage.setItem('isLoggedIn', 'false');
+                        localStorage.removeItem('userRole');
+                        localStorage.removeItem('userEmail');
+                        showNotification('Logged out successfully.');
+                        window.location.href = 'login.html';
+                    } catch (error) {
+                        console.error('Error during logout:', error);
+                        showNotification('Failed to log out.');
+                    }
+                });
+
+                const sidebar = document.getElementById('sidebar');
+                const sidebarOverlay = document.getElementById('sidebarOverlay');
+                const menuBtn = document.getElementById('menuBtn');
+                const closeSidebar = document.getElementById('closeSidebar');
+
+                menuBtn.addEventListener('click', () => {
+                    sidebar.classList.remove('-translate-x-full');
+                    sidebarOverlay.classList.remove('hidden');
+                    sidebar.classList.add('slide-in');
+                });
+
+                closeSidebar.addEventListener('click', () => {
+                    sidebar.classList.add('-translate-x-full');
+                    sidebarOverlay.classList.add('hidden');
+                    sidebar.classList.remove('slide-in');
+                });
+
+                sidebarOverlay.addEventListener('click', () => {
+                    sidebar.classList.add('-translate-x-full');
+                    sidebarOverlay.classList.add('hidden');
+                    sidebar.classList.remove('slide-in');
+                });
+            } catch (error) {
+                console.error('Error setting up navigation:', error);
+                showNotification('Failed to initialize navigation.');
+            }
+        }
+
+        // Show Section
+        function showSection(section) {
+            try {
+                document.getElementById('dashboardSection').classList.add('hidden');
+                document.getElementById('usersSection').classList.add('hidden');
+                document.getElementById('productsSection').classList.add('hidden');
+                document.getElementById('categoriesSection').classList.add('hidden');
+                document.getElementById('ordersSection').classList.add('hidden');
+                document.getElementById('analyticsSection').classList.add('hidden');
+                document.getElementById('settingsSection').classList.add('hidden');
+
+                document.querySelectorAll('#sidebar a').forEach(link => {
+                    link.classList.remove('bg-blue-50', 'hover:bg-blue-100');
+                    link.classList.add('hover:bg-gray-100');
+                });
+
+                document.getElementById(`${section}Section`).classList.remove('hidden');
+                document.getElementById(`${section}Link`).classList.add('bg-blue-50');
+                document.getElementById(`${section}Link`).classList.remove('hover:bg-gray-100');
+
+                currentSection = section;
+            } catch (error) {
+                console.error('Error showing section:', error);
+                showNotification('Failed to switch sections.');
+            }
+        }
+
+        // Render Seller Applications
+        function renderSellerApplications() {
+            try {
+                const sellerApplicationsDiv = document.getElementById('sellerApplications');
+                const pendingSellers = users.filter(u => u.role === 'seller' && u.status === 'pending');
+
+                if (pendingSellers.length === 0) {
+                    sellerApplicationsDiv.innerHTML = '<p class="text-gray-500 text-center py-4">No pending seller applications</p>';
+                    return;
+                }
+
+                sellerApplicationsDiv.innerHTML = pendingSellers.map(app => `
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                    <div>
+                    <p class="text-sm font-medium text-gray-800">${app.name}</p>
+                    <p class="text-xs text-gray-500">${app.email}</p>
+                    </div>
+                    <div class="space-x-2">
+                    <button onclick="approveSeller(${app.id})" class="px-3 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600">Approve</button>
+                    <button onclick="rejectSeller(${app.id})" class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600">Reject</button>
+                    </div>
+                    </div>
+                    `).join('');
+            } catch (error) {
+                console.error('Error rendering seller applications:', error);
+                showNotification('Failed to load seller applications.');
+            }
+        }
+
+        // Approve Seller
+        function approveSeller(userId) {
+            try {
+                const user = users.find(u => u.id === userId && u.role === 'seller');
+                if (user) {
+                    user.status = 'approved';
+                    localStorage.setItem('users', JSON.stringify(users));
+                    renderSellerApplications();
+                    renderUsersTable();
+                    showNotification(`Seller ${user.name} approved`);
+                    notifications.push({
+                        sellerId: userId,
+                        adminId: null,
+                        message: `Your seller application has been approved!`,
+                        read: false,
+                        timestamp: new Date().toISOString()
+                    });
+                    localStorage.setItem('sellerNotifications', JSON.stringify(notifications));
+                } else {
+                    showNotification('Seller not found.');
+                }
+            } catch (error) {
+                console.error('Error approving seller:', error);
+                showNotification('Failed to approve seller.');
+            }
+        }
+
+        // Reject Seller
+        function rejectSeller(userId) {
+            try {
+                const userIndex = users.findIndex(u => u.id === userId && u.role === 'seller');
+                if (userIndex !== -1) {
+                    const user = users[userIndex];
+                    users.splice(userIndex, 1);
+                    localStorage.setItem('users', JSON.stringify(users));
+                    renderSellerApplications();
+                    renderUsersTable();
+                    showNotification('Seller application rejected');
+                    notifications.push({
+                        sellerId: userId,
+                        adminId: null,
+                        message: `Your seller application has been rejected.`,
+                        read: false,
+                        timestamp: new Date().toISOString()
+                    });
+                    localStorage.setItem('sellerNotifications', JSON.stringify(notifications));
+                } else {
+                    showNotification('Seller not found.');
+                }
+            } catch (error) {
+                console.error('Error rejecting seller:', error);
+                showNotification('Failed to reject seller.');
+            }
+        }
+
+        // Render Users Table
+        function renderUsersTable() {
+            try {
+                const tableBody = document.getElementById('usersTableBody');
+                const currentUserEmail = localStorage.getItem('userEmail');
+                if (users.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No users found</td></tr>';
+                    return;
+                }
+
+                tableBody.innerHTML = users.map(user => `
+                    <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.email}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 capitalize">${user.role}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${user.status === 'approved' ? 'bg-green-100 text-green-800': user.status === 'pending' ? 'bg-yellow-100 text-yellow-800': 'bg-red-100 text-red-800'}">
+                    ${user.status || 'N/A'}
+                    </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button onclick="editUser(${user.id})" class="text-blue-600 hover:text-blue-900 mr-2">Edit</button>
+                    ${user.email !== currentUserEmail ? `<button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-900">Delete</button>`: ''}
+                    </td>
+                    </tr>
+                    `).join('');
+            } catch (error) {
+                console.error('Error rendering users table:', error);
+                showNotification('Failed to load users.');
+            }
+        }
+
+        // Edit User
+        function editUser(userId) {
+            try {
+                currentEditingUserId = userId;
+                const user = users.find(u => u.id === userId);
+                if (!user) {
+                    showNotification('User not found.');
+                    return;
+                }
+                document.getElementById('editUserName').value = user.name;
+                document.getElementById('editUserEmail').value = user.email;
+                document.getElementById('editUserRole').value = user.role;
+                document.getElementById('editUserStatus').value = user.status || 'approved';
+                document.getElementById('editUserModal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error initiating user edit:', error);
+                showNotification('Failed to initiate user edit.');
+            }
+        }
+
+        // Setup Edit User Modal
+        function setupEditUserModal() {
+            try {
+                const modal = document.getElementById('editUserModal');
+                const closeBtn = document.getElementById('closeEditUserModal');
+                const cancelBtn = document.getElementById('cancelEditUser');
+                const form = document.getElementById('editUserForm');
+
+                closeBtn.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                    currentEditingUserId = null;
+                });
+
+                cancelBtn.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                    currentEditingUserId = null;
+                });
+
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(form);
+                    const updatedUser = {
+                        id: currentEditingUserId,
+                        name: formData.get('name'),
+                        email: formData.get('email'),
+                        role: formData.get('role'),
+                        status: formData.get('status'),
+                        password: users.find(u => u.id === currentEditingUserId).password // Preserve password
+                    };
+                    const userIndex = users.findIndex(u => u.id === currentEditingUserId);
+                    if (userIndex !== -1) {
+                        if (updatedUser.email === localStorage.getItem('userEmail')) {
+                            localStorage.setItem('userEmail', updatedUser.email);
+                            document.getElementById('adminName').textContent = updatedUser.name;
+                        }
+                        users[userIndex] = updatedUser;
+                        localStorage.setItem('users', JSON.stringify(users));
+                        renderUsersTable();
+                        renderSellerApplications();
+                        showNotification('User updated successfully.');
+                        modal.classList.add('hidden');
+                        currentEditingUserId = null;
+                    }
+                });
+            } catch (error) {
+                console.error('Error setting up edit user modal:',
+                    error);
+                showNotification('Failed to initialize edit user modal.');
+            }
+        }
+
+        // Render Categories Table
+        function renderCategoriesTable() {
+            try {
+                const tableBody = document.getElementById('categoriesTableBody');
+                if (categories.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="2" class="px-6 py-4 text-center text-gray-500">No categories found</td></tr>';
+                    return;
+                }
+
+                tableBody.innerHTML = categories.map(category => `
+                    <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 capitalize">${category.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button onclick="deleteCategory('${category.id}')" class="text-red-600 hover:text-red-900">Delete</button>
+                    </td>
+                    </tr>
+                    `).join('');
+            } catch (error) {
+                console.error('Error rendering categories table:', error);
+                showNotification('Failed to load categories.');
+            }
+        }
+
+        // Setup Category Management
+        function setupCategoryManagement() {
+            try {
+                const form = document.getElementById('categoryForm');
+                const cancelBtn = document.getElementById('cancelCategory');
+
+                cancelBtn.addEventListener('click', () => {
+                    form.reset();
+                });
+
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const categoryName = document.getElementById('categoryName').value.trim().toLowerCase();
+                    if (categories.some(c => c.name === categoryName)) {
+                        showNotification('Category already exists.');
+                        return;
+                    }
+                    const categoryId = 'cat_' + Date.now();
+                    categories.push({
+                        id: categoryId, name: categoryName
+                    });
+                    localStorage.setItem('categories', JSON.stringify(categories));
+                    renderCategoriesTable();
+                    updateCategoryFilter();
+                    form.reset();
+                    showNotification('Category added successfully.');
+                });
+            } catch (error) {
+                console.error('Error setting up category management:',
+                    error);
+                showNotification('Failed to initialize category management.');
+            }
+        }
+
+        // Delete Category
+        function deleteCategory(categoryId) {
+            try {
+                currentDeletingCategoryId = categoryId;
+                document.getElementById('deleteCategoryModal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error initiating category deletion:',
+                    error);
+                showNotification('Failed to initiate category deletion.');
+            }
+        }
+
+        // Setup Delete Category Modal
+        function setupDeleteCategoryModal() {
+            try {
+                const modal = document.getElementById('deleteCategoryModal');
+                const closeBtn = document.getElementById('closeDeleteCategoryModal');
+                const cancelBtn = document.getElementById('cancelDeleteCategory');
+                const confirmBtn = document.getElementById('confirmDeleteCategory');
+
+                closeBtn.addEventListener('click',
+                    () => {
+                        modal.classList.add('hidden');
+                        currentDeletingCategoryId = null;
+                    });
+
+                cancelBtn.addEventListener('click',
+                    () => {
+                        modal.classList.add('hidden');
+                        currentDeletingCategoryId = null;
+                    });
+
+                confirmBtn.addEventListener('click',
+                    () => {
+                        if (currentDeletingCategoryId) {
+                            categories = categories.filter(c => c.id !== currentDeletingCategoryId);
+                            products = products.map(p => p.category === currentDeletingCategoryId ? {
+                                ...p, category: 'uncategorized'
+                            }: p);
+                            localStorage.setItem('categories', JSON.stringify(categories));
+                            localStorage.setItem('products', JSON.stringify(products));
+                            renderCategoriesTable();
+                            updateCategoryFilter();
+                            renderProductsTable();
+                            showNotification('Category deleted successfully.');
+                            modal.classList.add('hidden');
+                            currentDeletingCategoryId = null;
+                        }
+                    });
+            } catch (error) {
+                console.error('Error setting up delete category modal:',
+                    error);
+                showNotification('Failed to initialize category deletion modal.');
+            }
+        }
+
+        // Update Category Filter
+        function updateCategoryFilter() {
+            try {
+                const categoryFilter = document.getElementById('categoryFilter');
+                categoryFilter.innerHTML = '<option value="all">All Categories</option>' +
+                categories.map(category => `<option value="${category.name}">${category.name.charAt(0).toUpperCase() + category.name.slice(1)}</option>`).join('');
+            } catch (error) {
+                console.error('Error updating category filter:',
+                    error);
+                showNotification('Failed to update category filter.');
+            }
+        }
+
+        // Render Products Table
+        function renderProductsTable() {
+            try {
+                const tableBody = document.getElementById('productsTableBody');
+                if (products.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500">No products found</td></tr>';
+                    return;
+                }
+
+                tableBody.innerHTML = products.map(product => {
+                    const seller = users.find(u => u.id === product.sellerId) || {
+                        name: 'Unknown'
+                    };
+                    return `
+                    <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                    <div class="flex-shrink-0 h-10 w-10">
+                    <img class="h-10 w-10 rounded-full object-cover" src="${product.image}" alt="${product.name}">
+                    </div>
+                    <div class="ml-4">
+                    <div class="text-sm font-medium text-gray-900">${product.name}</div>
+                    </div>
+                    </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 capitalize">${product.category || 'Uncategorized'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${product.price.toFixed(2)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">L$${convertPrice(product.price, 'LRD').toFixed(2)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${seller.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${product.status ? 'bg-green-100 text-green-800': 'bg-red-100 text-red-800'}">
+                    ${product.status ? 'Active': 'Inactive'}
+                    </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button onclick="deleteProduct(${product.id})" class="text-red-600 hover:text-red-900">Delete</button>
+                    </td>
+                    </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error rendering products table:', error);
+                showNotification('Failed to load products.');
+            }
+        }
+        let revenueChartInstance = null;
+        let categoryChartInstance = null;
+        // Render Orders Table
+        function renderOrdersTable() {
+            try {
+                const tableBody = document.getElementById('ordersTableBody');
+                if (sellerOrders.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No orders found</td></tr>';
+                    return;
+                }
+
+                tableBody.innerHTML = sellerOrders.map(order => {
+                    const orderTotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                    return `
+                    <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#${order.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="text-sm text-gray-900">${order.customerName}</div>
+                    <div class="text-sm text-gray-500">${order.customerEmail}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${new Date(order.date).toLocaleDateString()}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${order.currency === 'USD' ? '$': 'L$'}${convertPrice(orderTotal, order.currency).toFixed(2)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${order.status === 'completed' ? 'bg-green-100 text-green-800': order.status === 'pending' ? 'bg-yellow-100 text-yellow-800': 'bg-blue-100 text-blue-800'}">
+                    ${order.status}
+                    </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button onclick="viewOrder(${order.id})" class="text-blue-600 hover:text-blue-900 mr-2">View</button>
+                    <button onclick="updateOrderStatus(${order.id}, 'completed')" class="text-green-600 hover:text-green-900 mr-2">Complete</button>
+                    <button onclick="updateOrderStatus(${order.id}, 'pending')" class="text-yellow-600 hover:text-yellow-900">Pending</button>
+                    </td>
+                    </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error rendering orders table:', error);
+                showNotification('Failed to load orders.');
+            }
+        }
+
+        // View Order
+        function viewOrder(orderId) {
+            try {
+                const order = sellerOrders.find(o => o.id === orderId);
+                if (!order) {
+                    showNotification('Order not found.');
+                    return;
+                }
+
+                currentOrderId = orderId;
+                const orderContent = document.getElementById('orderContent');
+                const date = new Date(order.date).toLocaleString();
+                const orderTotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+                // Render order details with improved styling and accessibility
+                orderContent.innerHTML = `
+                <div class="text-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">ArcDigital</h3>
+                <p class="text-sm text-gray-500">Order #${order.id}</p>
+                <p class="text-sm text-gray-500">Date: ${date}</p>
+                </div>
+                <div class="border-t pt-4">
+                <h4 class="text-lg font-semibold text-gray-800 mb-2">Customer Details</h4>
+                <p class="text-sm text-gray-600">Name: ${order.customerName}</p>
+                <p class="text-sm text-gray-600">Email: ${order.customerEmail}</p>
+                <p class="text-sm text-gray-600">Payment Method: ${order.paymentMethod === 'lonestar' ? 'Lonestar Cell Mobile Money': 'Orange Money'}</p>
+                <p class="text-sm text-gray-600">Mobile Number: ${order.mobileNumber}</p>
+                </div>
+                <div class="border-t pt-4 mt-4">
+                <h4 class="text-lg font-semibold text-gray-800 mb-2">Order Summary</h4>
+                <div class="space-y-2">
+                ${order.items.map(item => {
+                    const seller = users.find(u => u.id === item.sellerId) || {
+                        name: 'Unknown'
+                    };
+                    return `
+                    <div class="flex justify-between text-sm text-gray-600">
+                    <span>${item.name} x${item.quantity} (Seller: ${seller.name})</span>
+                    <span>${order.currency === 'USD' ? '$': 'L$'}${convertPrice(item.price * item.quantity, order.currency).toFixed(2)}</span>
+                    </div>
+                    `;
+                }).join('')}
+                </div>
+                </div>
+                <div class="border-t pt-4 mt-4">
+                <div class="flex justify-between text-lg font-semibold text-gray-800">
+                <span>Total:</span>
+                <span>${order.currency === 'USD' ? '$': 'L$'}${convertPrice(orderTotal, order.currency).toFixed(2)}</span>
+                </div>
+                </div>
+                <div class="mt-4 text-center">
+                <p class="text-sm font-medium text-gray-600">Status:
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${order.status === 'completed' ? 'bg-green-100 text-green-800': order.status === 'pending' ? 'bg-yellow-100 text-yellow-800': 'bg-blue-100 text-blue-800'}">
+                ${order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                </span>
+                </p>
+                </div>
+                `;
+
+                // Toggle status buttons based on current status
+                const pendingBtn = document.getElementById('updateOrderStatusPending');
+                const completedBtn = document.getElementById('updateOrderStatusCompleted');
+                pendingBtn.classList.toggle('hidden', order.status === 'pending');
+                completedBtn.classList.toggle('hidden', order.status === 'completed');
+
+                // Show modal
+                document.getElementById('orderModal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error viewing order:', error);
+                showNotification('Failed to load order details.');
+            }
+        }
+
+        // Update Order Status
+        function updateOrderStatus(orderId, status) {
+            try {
+                const order = sellerOrders.find(o => o.id === orderId);
+                if (!order) {
+                    showNotification('Order not found.');
+                    return;
+                }
+
+                order.status = status;
+                localStorage.setItem('sellerOrders', JSON.stringify(sellerOrders));
+                renderOrdersTable();
+                updateDashboardStats();
+
+                // Notify sellers of status change
+                const uniqueSellerIds = [...new Set(order.items.map(item => item.sellerId))];
+                uniqueSellerIds.forEach(sellerId => {
+                    notifications.push({
+                        sellerId,
+                        adminId: currentAdminId,
+                        message: `Order #${order.id} has been marked as ${status}.`,
+                        read: false,
+                        timestamp: new Date().toISOString()
+                    });
+                });
+                localStorage.setItem('sellerNotifications', JSON.stringify(notifications));
+
+                showNotification(`Order status updated to ${status}.`);
+
+                // Close modal if open
+                if (currentOrderId === orderId) {
+                    document.getElementById('orderModal').classList.add('hidden');
+                    currentOrderId = null;
+                }
+            } catch (error) {
+                console.error('Error updating order status:', error);
+                showNotification('Failed to update order status.');
+            }
+        }
+
+        // Convert Price
+        function convertPrice(price, currency) {
+            try {
+                return currency === 'USD' ? price: price * exchangeRate;
+            } catch (error) {
+                console.error('Error converting price:', error);
+                return price;
+            }
+        }
+
+        // Show Notification
+        function showNotification(message) {
+            try {
+                const notification = document.createElement('div');
+                notification.className = 'fixed bottom-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-lg shadow-lg notification';
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                setTimeout(() => notification.remove(), 3000);
+            } catch (error) {
+                console.error('Error showing notification:', error);
+            }
+        }
+
+        // Setup Order Modal
+        function setupOrderModal() {
+            try {
+                const modal = document.getElementById('orderModal');
+                const closeBtn = document.getElementById('closeOrderModal');
+                const closeDetailsBtn = document.getElementById('closeOrderDetailsBtn');
+                const pendingBtn = document.getElementById('updateOrderStatusPending');
+                const completedBtn = document.getElementById('updateOrderStatusCompleted');
+
+                closeBtn.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                    currentOrderId = null;
+                });
+
+                closeDetailsBtn.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                    currentOrderId = null;
+                });
+
+                pendingBtn.addEventListener('click', () => {
+                    if (currentOrderId) {
+                        updateOrderStatus(currentOrderId, 'pending');
+                    }
+                });
+
+                completedBtn.addEventListener('click',
+                    () => {
+                        if (currentOrderId) {
+                            updateOrderStatus(currentOrderId, 'completed');
+                        }
+                    });
+            } catch (error) {
+                console.error('Error setting up order modal:',
+                    error);
+                showNotification('Failed to initialize order modal.');
+            }
+        }
+
+        // Render Orders Table
+        function renderOrdersTable() {
+            try {
+                const tableBody = document.getElementById('ordersTableBody');
+                if (sellerOrders.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">No orders found</td></tr>';
+                    return;
+                }
+
+                tableBody.innerHTML = sellerOrders.map(order => {
+                    const orderTotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                    return `
+                    <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#${order.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="text-sm text-gray-900">${order.customerName}</div>
+                    <div class="text-sm text-gray-500">${order.customerEmail}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${new Date(order.date).toLocaleDateString()}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${order.currency === 'USD' ? '$': 'L$'}${convertPrice(orderTotal, order.currency).toFixed(2)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${order.status === 'completed' ? 'bg-green-100 text-green-800': order.status === 'pending' ? 'bg-yellow-100 text-yellow-800': 'bg-blue-100 text-blue-800'}">
+                    ${order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                    </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button onclick="viewOrder(${order.id})" class="text-blue-600 hover:text-blue-900 mr-2">View</button>
+                    <button onclick="updateOrderStatus(${order.id}, 'completed')" class="text-green-600 hover:text-green-900 mr-2">Complete</button>
+                    <button onclick="updateOrderStatus(${order.id}, 'pending')" class="text-yellow-600 hover:text-yellow-900">Pending</button>
+                    </td>
+                    </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error rendering orders table:', error);
+                showNotification('Failed to load orders.');
+            }
+        }
+
+        // Update Dashboard Stats
+        function updateDashboardStats() {
+            try {
+                document.getElementById('totalProducts').textContent = products.length;
+                document.getElementById('totalOrders').textContent = sellerOrders.length;
+                const completedRevenue = sellerOrders
+                .filter(o => o.status === 'completed')
+                .reduce((sum, order) => sum + order.items.reduce((itemSum, item) => itemSum + item.price * item.quantity, 0), 0);
+                const pendingRevenue = sellerOrders
+                .filter(o => o.status === 'pending')
+                .reduce((sum, order) => sum + order.items.reduce((itemSum, item) => itemSum + item.price * item.quantity, 0), 0);
+                document.getElementById('totalRevenue').textContent = `$${completedRevenue.toFixed(2)}`;
+                document.getElementById('totalUsers').textContent = users.length;
+                document.getElementById('pendingOrders').textContent = sellerOrders.filter(o => o.status === 'pending').length;
+                document.getElementById('completedOrders').textContent = sellerOrders.filter(o => o.status === 'completed').length;
+                document.getElementById('pendingRevenue').textContent = `$${pendingRevenue.toFixed(2)}`;
+                updateRecentActivity();
+                updateAnalytics();
+            } catch (error) {
+                console.error('Error updating dashboard stats:', error);
+                showNotification('Failed to update dashboard stats.');
+            }
+        }
+
+        // Update Recent Activity
+        function updateRecentActivity() {
+            try {
+                const recentActivity = document.getElementById('recentActivity');
+                if (!recentActivity) return;
+
+                if (sellerOrders.length === 0) {
+                    recentActivity.innerHTML = '<p class="text-gray-500 text-center py-4">No recent activity</p>';
+                    document.getElementById('deleteSelectedBtn').setAttribute('disabled', 'true');
+                    return;
+                }
+
+                const recentOrders = sellerOrders.slice(-5).reverse();
+                let activityHTML = recentOrders.map(order => {
+                    const orderTotal = order.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                    return `
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                    <div class="flex items-center">
+                    <input type="checkbox" class="mr-3 order-checkbox" data-order-id="${order.id}" aria-label="Select order ${order.id}">
+                    <div class="p-2 rounded-full bg-green-100 text-green-600 mr-3">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                    </svg>
+                    </div>
+                    <div>
+                    <p class="text-sm font-medium text-gray-800">Order #${order.id} (${order.status})</p>
+                    <p class="text-xs text-gray-500">${new Date(order.date).toLocaleDateString()}</p>
+                    </div>
+                    </div>
+                    <span class="text-sm font-semibold text-gray-800">${order.currency === 'USD' ? '$': 'L$'}${convertPrice(orderTotal, order.currency).toFixed(2)}</span>
+                    </div>
+                    `;
+                }).join('');
+                recentActivity.innerHTML = activityHTML;
+
+                // Handle checkbox changes
+                const checkboxes = document.querySelectorAll('.order-checkbox');
+                const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+                checkboxes.forEach(checkbox => {
+                    checkbox.addEventListener('change', () => {
+                        const anyChecked = Array.from(checkboxes).some(ch => ch.checked);
+                        deleteSelectedBtn.disabled = !anyChecked;
+                        deleteSelectedBtn.classList.toggle('disabled:bg-gray-400', !anyChecked);
+                    });
+                });
+            } catch (error) {
+                console.error('Error updating recent activity:', error);
+                showNotification('Failed to update recent activity.');
+            }
+        }
+
+        // Delete Selected Orders
+        function deleteSelectedOrders() {
+            try {
+                const checkboxes = document.querySelectorAll('.order-checkbox:checked');
+                const orderIds = Array.from(checkboxes).map(ch => parseInt(ch.getAttribute('data-order-id')));
+                if (orderIds.length === 0) {
+                    showNotification('No orders selected for deletion.');
+                    return;
+                }
+                document.getElementById('deleteBulkOrdersModal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error initiating bulk deletion:', error);
+                showNotification('Failed to initiate bulk deletion.');
+            }
+        }
+
+        // Setup Delete Bulk Orders Modal
+        function setupDeleteBulkModal() {
+            try {
+                const modal = document.getElementById('deleteBulkOrdersModal');
+                const closeBtn = document.getElementById('closeDeleteBulkOrdersModal');
+                const cancelBtn = document.getElementById('cancelDeleteBulkOrders');
+                const confirmBtn = document.getElementById('confirmDeleteBulkOrders');
+                const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+
+                closeBtn.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                });
+
+                cancelBtn.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                });
+
+                confirmBtn.addEventListener('click', () => {
+                    const checkboxes = document.querySelectorAll('.order-checkbox:checked');
+                    const orderIds = Array.from(checkboxes).map(ch => parseInt(ch.getAttribute('data-order-id')));
+                    if (orderIds.length === 0) {
+                        showNotification('No orders selected.');
+                        modal.classList.add('hidden');
+                        return;
+                    }
+
+                    // Notify sellers before deletion
+                    orderIds.forEach(orderId => {
+                        const order = sellerOrders.find(o => o.id === orderId);
+                        if (order) {
+                            const uniqueSellerIds = [...new Set(order.items.map(item => item.sellerId))];
+                            uniqueSellerIds.forEach(sellerId => {
+                                notifications.push({
+                                    sellerId,
+                                    adminId: currentAdminId,
+                                    message: `Order #${orderId} has been deleted by admin.`,
+                                    read: false,
+                                    timestamp: new Date().toISOString()
+                                });
+                            });
+                        }
+                    });
+
+                    sellerOrders = sellerOrders.filter(o => !orderIds.includes(o.id));
+                    localStorage.setItem('sellerOrders',
+                        JSON.stringify(sellerOrders));
+                    localStorage.setItem('sellerNotifications',
+                        JSON.stringify(notifications));
+                    updateRecentActivity();
+                    updateDashboardStats();
+                    renderOrdersTable();
+                    showNotification(`${orderIds.length} order(s) deleted successfully.`);
+                    modal.classList.add('hidden');
+                });
+
+                deleteSelectedBtn.addEventListener('click', deleteSelectedOrders);
+            } catch (error) {
+                console.error('Error setting up bulk delete modal:', error);
+                showNotification('Failed to initialize bulk delete modal.');
+            }
+        }
+
+        // Generate PDF for Recent Activity
+        function generateActivityPDF() {
+            try {
+                const {
+                    jsPDF
+                } = window.jspdf;
+                const doc = new jsPDF();
+                const recentOrders = sellerOrders.slice(-5).reverse();
+
+                // Header
+                doc.setFontSize(18);
+                doc.text('ArcDigital Recent Activity Report', 20, 20);
+                doc.setFontSize(12);
+                doc.text(`Generated on: ${new Date().toLocaleString()}`, 20, 30);
+
+                // Table headers
+                const headers = ['Order ID', 'Customer', 'Date', 'Amount', 'Status'];
+                let y = 50;
+                doc.setFontSize(12);
+                doc.setTextColor(0);
+                headers.forEach((header,
+                    index) => {
+                    doc.text(header,
+                        20 + index * 35,
+                        y);
+                });
+
+                // Table data
+                y += 10;
+                recentOrders.forEach(order => {
+                    const orderTotal = order.items.reduce((sum, item) => sum + item.price * item.quantity,
+                        0);
+                    const row = [
+                        `#${order.id}`,
+                        order.customerName,
+                        new Date(order.date).toLocaleDateString(),
+                        `${order.currency === 'USD' ? '$': 'L$'}${convertPrice(orderTotal,
+                            order.currency).toFixed(2)}`,
+                        order.status.charAt(0).toUpperCase() + order.status.slice(1)
+                    ];
+                    row.forEach((cell, index) => {
+                        doc.text(cell, 20 + index * 35, y);
+                    });
+                    y += 10;
+                });
+
+                doc.save(`ArcDigital_Recent_Activity_${new Date().toISOString().split('T')[0]}.pdf`);
+                showNotification('PDF report generated successfully.');
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                showNotification('Failed to generate PDF report.');
+            }
+        }
+
+        // Setup Analytics
+        function setupAnalytics() {
+            try {
+                // Revenue Chart
+                const revenueData = [];
+                const labels = [];
+                const today = new Date();
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() - i);
+                    const dateString = date.toLocaleDateString();
+                    labels.push(dateString);
+                    const dailyRevenue = sellerOrders
+                    .filter(o => new Date(o.date).toLocaleDateString() === dateString && o.status === 'completed')
+                    .reduce((sum, order) => sum + order.items.reduce((itemSum, item) => itemSum + item.price * item.quantity, 0), 0);
+                    revenueData.push(dailyRevenue);
+                }
+
+                new Chart(document.getElementById('revenueChart'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Revenue ($)',
+                            data: revenueData,
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+
+                // Category Chart
+                const categoryCounts = categories.map(category => ({
+                    name: category.name,
+                    count: products.filter(p => p.category === category.name).length
+                }));
+                const categoryLabels = categoryCounts.map(c => c.name.charAt(0).toUpperCase() + c.name.slice(1));
+                const categoryData = categoryCounts.map(c => c.count);
+
+                new Chart(document.getElementById('categoryChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: categoryLabels,
+                        datasets: [{
+                            label: 'Products per Category',
+                            data: categoryData,
+                            backgroundColor: 'rgba(59, 130, 246, 0.6)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error setting up analytics:', error);
+                showNotification('Failed to initialize analytics.');
+            }
+        }
+
+        // Render Products Table
+        function renderProductsTable() {
+            try {
+                const tableBody = document.getElementById('productsTableBody');
+                if (products.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500">No products found</td></tr>';
+                    return;
+                }
+
+                tableBody.innerHTML = products.map(product => {
+                    const seller = users.find(u => u.id === product.sellerId) || {
+                        name: 'Unknown'
+                    };
+                    return `
+                    <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                    <div class="flex-shrink-0 h-10 w-10">
+                    <img class="h-10 w-10 rounded-full object-cover" src="${product.image}" alt="${product.name}">
+                    </div>
+                    <div class="ml-4">
+                    <div class="text-sm font-medium text-gray-900">${product.name}</div>
+                    </div>
+                    </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 capitalize">${product.category || 'Uncategorized'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${product.price.toFixed(2)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">L$${convertPrice(product.price, 'LRD').toFixed(2)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${seller.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${product.status ? 'bg-green-100 text-green-800': 'bg-red-100 text-red-800'}">
+                    ${product.status ? 'Active': 'Inactive'}
+                    </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button onclick="deleteProduct(${product.id})" class="text-red-600 hover:text-red-900">Delete</button>
+                    </td>
+                    </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error rendering products table:', error);
+                showNotification('Failed to load products.');
+            }
+        }
+
+        // Delete Product
+        function deleteProduct(productId) {
+            try {
+                currentDeletingProductId = productId;
+                document.getElementById('deleteProductModal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error initiating product deletion:', error);
+                showNotification('Failed to initiate product deletion.');
+            }
+        }
+
+        // Setup Delete Product Modal
+        function setupDeleteProductModal() {
+            try {
+                const modal = document.getElementById('deleteProductModal');
+                const closeBtn = document.getElementById('closeDeleteProductModal');
+                const cancelBtn = document.getElementById('cancelDeleteProduct');
+                const confirmBtn = document.getElementById('confirmDeleteProduct');
+
+                closeBtn.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                    currentDeletingProductId = null;
+                });
+
+                cancelBtn.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                    currentDeletingProductId = null;
+                });
+
+                confirmBtn.addEventListener('click', () => {
+                    if (currentDeletingProductId) {
+                        products = products.filter(p => p.id !== currentDeletingProductId);
+                        localStorage.setItem('products', JSON.stringify(products));
+                        renderProductsTable();
+                        updateDashboardStats();
+                        showNotification('Product deleted successfully.');
+                        modal.classList.add('hidden');
+                        currentDeletingProductId = null;
+                    }
+                });
+            } catch (error) {
+                console.error('Error setting up delete product modal:',
+                    error);
+                showNotification('Failed to initialize product deletion modal.');
+            }
+        }
+
+        // Render Categories Table
+        function renderCategoriesTable() {
+            try {
+                const tableBody = document.getElementById('categoriesTableBody');
+                if (categories.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="2" class="px-6 py-4 text-center text-gray-500">No categories found</td></tr>';
+                    return;
+                }
+
+                tableBody.innerHTML = categories.map(category => `
+                    <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 capitalize">${category.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button onclick="deleteCategory('${category.id}')" class="text-red-600 hover:text-red-900">Delete</button>
+                    </td>
+                    </tr>
+                    `).join('');
+            } catch (error) {
+                console.error('Error rendering categories table:', error);
+                showNotification('Failed to load categories.');
+            }
+        }
+
+        // Delete Category
+        function deleteCategory(categoryId) {
+            try {
+                currentDeletingCategoryId = categoryId;
+                document.getElementById('deleteCategoryModal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error initiating category deletion:', error);
+                showNotification('Failed to initiate category deletion.');
+            }
+        }
+
+        // Setup Delete Category Modal
+        function setupDeleteCategoryModal() {
+            try {
+                const modal = document.getElementById('deleteCategoryModal');
+                const closeBtn = document.getElementById('closeDeleteCategoryModal');
+                const cancelBtn = document.getElementById('cancelDeleteCategory');
+                const confirmBtn = document.getElementById('confirmDeleteCategory');
+
+                closeBtn.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                    currentDeletingCategoryId = null;
+                });
+
+                cancelBtn.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                    currentDeletingCategoryId = null;
+                });
+
+                confirmBtn.addEventListener('click', () => {
+                    if (currentDeletingCategoryId) {
+                        categories = categories.filter(c => c.id !== currentDeletingCategoryId);
+                        products = products.map(p => p.category === currentDeletingCategoryId ? {
+                            ...p, category: 'uncategorized'
+                        }: p);
+                        localStorage.setItem('categories', JSON.stringify(categories));
+                        localStorage.setItem('products', JSON.stringify(products));
+                        renderCategoriesTable();
+                        updateCategoryFilter();
+                        renderProductsTable();
+                        showNotification('Category deleted successfully.');
+                        modal.classList.add('hidden');
+                        currentDeletingCategoryId = null;
+                    }
+                });
+            } catch (error) {
+                console.error('Error setting up delete category modal:',
+                    error);
+                showNotification('Failed to initialize category deletion modal.');
+            }
+        }
+
+        // Update Category Filter
+        function updateCategoryFilter() {
+            try {
+                const categoryFilter = document.getElementById('categoryFilter');
+                categoryFilter.innerHTML = '<option value="all">All Categories</option>' +
+                categories.map(category => `<option value="${category.name}">${category.name.charAt(0).toUpperCase() + category.name.slice(1)}</option>`).join('');
+            } catch (error) {
+                console.error('Error updating category filter:',
+                    error);
+                showNotification('Failed to update category filter.');
+            }
+        }
+
+        // Setup Category Management
+        function setupCategoryManagement() {
+            try {
+                const form = document.getElementById('categoryForm');
+                const cancelBtn = document.getElementById('cancelCategory');
+
+                cancelBtn.addEventListener('click',
+                    () => {
+                        form.reset();
+                    });
+
+                form.addEventListener('submit',
+                    (e) => {
+                        e.preventDefault();
+                        const categoryName = document.getElementById('categoryName').value.trim().toLowerCase();
+                        if (categories.some(c => c.name === categoryName)) {
+                            showNotification('Category already exists.');
+                            return;
+                        }
+                        const categoryId = 'cat_' + Date.now();
+                        categories.push({
+                            id: categoryId, name: categoryName
+                        });
+                        localStorage.setItem('categories', JSON.stringify(categories));
+                        renderCategoriesTable();
+                        updateCategoryFilter();
+                        form.reset();
+                        showNotification('Category added successfully.');
+                    });
+            } catch (error) {
+                console.error('Error setting up category management:',
+                    error);
+                showNotification('Failed to initialize category management.');
+            }
+        }
+
+        // Render Seller Applications
+        function renderSellerApplications() {
+            try {
+                const sellerApplicationsDiv = document.getElementById('sellerApplications');
+                const pendingSellers = users.filter(u => u.role === 'seller' && u.status === 'pending');
+
+                if (pendingSellers.length === 0) {
+                    sellerApplicationsDiv.innerHTML = '<p class="text-gray-500 text-center py-4">No pending seller applications</p>';
+                    return;
+                }
+
+                sellerApplicationsDiv.innerHTML = pendingSellers.map(app => `
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                    <div>
+                    <p class="text-sm font-medium text-gray-800">${app.name}</p>
+                    <p class="text-xs text-gray-500">${app.email}</p>
+                    </div>
+                    <div class="space-x-2">
+                    <button onclick="approveSeller(${app.id})" class="px-3 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600">Approve</button>
+                    <button onclick="rejectSeller(${app.id})" class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600">Reject</button>
+                    </div>
+                    </div>
+                    `).join('');
+            } catch (error) {
+                console.error('Error rendering seller applications:', error);
+                showNotification('Failed to load seller applications.');
+            }
+        }
+
+        // Approve Seller
+        function approveSeller(userId) {
+            try {
+                const user = users.find(u => u.id === userId && u.role === 'seller');
+                if (user) {
+                    user.status = 'approved';
+                    localStorage.setItem('users', JSON.stringify(users));
+                    renderSellerApplications();
+                    renderUsersTable();
+                    showNotification(`Seller ${user.name} approved`);
+                    notifications.push({
+                        sellerId: userId,
+                        adminId: null,
+                        message: `Your seller application has been approved!`,
+                        read: false,
+                        timestamp: new Date().toISOString()
+                    });
+                    localStorage.setItem('sellerNotifications', JSON.stringify(notifications));
+                } else {
+                    showNotification('Seller not found.');
+                }
+            } catch (error) {
+                console.error('Error approving seller:', error);
+                showNotification('Failed to approve seller.');
+            }
+        }
+
+        // Reject Seller
+        function rejectSeller(userId) {
+            try {
+                const userIndex = users.findIndex(u => u.id === userId && u.role === 'seller');
+                if (userIndex !== -1) {
+                    const user = users[userIndex];
+                    users.splice(userIndex, 1);
+                    localStorage.setItem('users', JSON.stringify(users));
+                    renderSellerApplications();
+                    renderUsersTable();
+                    showNotification('Seller application rejected');
+                    notifications.push({
+                        sellerId: userId,
+                        adminId: null,
+                        message: `Your seller application has been rejected.`,
+                        read: false,
+                        timestamp: new Date().toISOString()
+                    });
+                    localStorage.setItem('sellerNotifications', JSON.stringify(notifications));
+                } else {
+                    showNotification('Seller not found.');
+                }
+            } catch (error) {
+                console.error('Error rejecting seller:', error);
+                showNotification('Failed to reject seller.');
+            }
+        }
+
+        // Render Users Table
+        function renderUsersTable() {
+            try {
+                const tableBody = document.getElementById('usersTableBody');
+                const currentUserEmail = localStorage.getItem('userEmail');
+                if (users.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">No users found</td></tr>';
+                    return;
+                }
+
+                tableBody.innerHTML = users.map(user => `
+                    <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${user.email}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 capitalize">${user.role}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${user.status === 'approved' ? 'bg-green-100 text-green-800': user.status === 'pending' ? 'bg-yellow-100 text-yellow-800': 'bg-red-100 text-red-800'}">
+                    ${user.status || 'N/A'}
+                    </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button onclick="editUser(${user.id})" class="text-blue-600 hover:text-blue-900 mr-2">Edit</button>
+                    ${user.email !== currentUserEmail ? `<button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-900">Delete</button>`: ''}
+                    </td>
+                    </tr>
+                    `).join('');
+            } catch (error) {
+                console.error('Error rendering users table:', error);
+                showNotification('Failed to load users.');
+            }
+        }
+
+        // Edit User
+        function editUser(userId) {
+            try {
+                currentEditingUserId = userId;
+                const user = users.find(u => u.id === userId);
+                if (!user) {
+                    showNotification('User not found.');
+                    return;
+                }
+                document.getElementById('editUserName').value = user.name;
+                document.getElementById('editUserEmail').value = user.email;
+                document.getElementById('editUserRole').value = user.role;
+                document.getElementById('editUserStatus').value = user.status || 'approved';
+                document.getElementById('editUserModal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error initiating user edit:', error);
+                showNotification('Failed to initiate user edit.');
+            }
+        }
+
+        // Setup Edit User Modal
+        function setupEditUserModal() {
+            try {
+                const modal = document.getElementById('editUserModal');
+                const closeBtn = document.getElementById('closeEditUserModal');
+                const cancelBtn = document.getElementById('cancelEditUser');
+                const form = document.getElementById('editUserForm');
+
+                closeBtn.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                    currentEditingUserId = null;
+                });
+
+                cancelBtn.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                    currentEditingUserId = null;
+                });
+
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(form);
+                    const updatedUser = {
+                        id: currentEditingUserId,
+                        name: formData.get('name'),
+                        email: formData.get('email'),
+                        role: formData.get('role'),
+                        status: formData.get('status'),
+                        password: users.find(u => u.id === currentEditingUserId).password
+                    };
+                    const userIndex = users.findIndex(u => u.id === currentEditingUserId);
+                    if (userIndex !== -1) {
+                        if (updatedUser.email === localStorage.getItem('userEmail')) {
+                            localStorage.setItem('userEmail', updatedUser.email);
+                            document.getElementById('adminName').textContent = updatedUser.name;
+                        }
+                        users[userIndex] = updatedUser;
+                        localStorage.setItem('users', JSON.stringify(users));
+                        renderUsersTable();
+                        renderSellerApplications();
+                        showNotification('User updated successfully.');
+                        modal.classList.add('hidden');
+                        currentEditingUserId = null;
+                    }
+                });
+            } catch (error) {
+                console.error('Error setting up edit user modal:',
+                    error);
+                showNotification('Failed to initialize edit user modal.');
+            }
+        }
+
+        // Delete User
+        function deleteUser(userId) {
+            try {
+                currentDeletingUserId = userId;
+                document.getElementById('deleteUserModal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error initiating user deletion:',
+                    error);
+                showNotification('Failed to initiate user deletion.');
+            }
+        }
+
+        // Setup Delete User Modal
+        function setupDeleteUserModal() {
+            try {
+                const modal = document.getElementById('deleteUserModal');
+                const closeBtn = document.getElementById('closeDeleteUserModal');
+                const cancelBtn = document.getElementById('cancelDeleteUser');
+                const confirmBtn = document.getElementById('confirmDeleteUser');
+
+                closeBtn.addEventListener('click',
+                    () => {
+                        modal.classList.add('hidden');
+                        currentDeletingUserId = null;
+                    });
+
+                cancelBtn.addEventListener('click',
+                    () => {
+                        modal.classList.add('hidden');
+                        currentDeletingUserId = null;
+                    });
+
+                confirmBtn.addEventListener('click',
+                    () => {
+                        if (currentDeletingUserId) {
+                            users = users.filter(u => u.id !== currentDeletingUserId);
+                            localStorage.setItem('users', JSON.stringify(users));
+                            renderUsersTable();
+                            renderSellerApplications();
+                            showNotification('User deleted successfully.');
+                            modal.classList.add('hidden');
+                            currentDeletingUserId = null;
+                        }
+                    });
+            } catch (error) {
+                console.error('Error setting up delete user modal:',
+                    error);
+                showNotification('Failed to initialize user deletion modal.');
+            }
+        }
+
+        // Setup 2D Carousel
+        function setup2DCarousel() {
+            try {
+                const carousel = document.getElementById('carousel');
+                let currentIndex = 0;
+                const featuredProducts = products.filter(p => p.featured);
+
+                if (featuredProducts.length === 0) {
+                    carousel.innerHTML = '<p class="text-center text-gray-500 py-4">No featured products available</p>';
+                    return;
+                }
+
+                carousel.innerHTML = featuredProducts.map(product => `
+                    <div class="carousel-item">
+                    <img src="${product.image}" alt="${product.name}">
+                    <p class="text-center text-sm font-medium text-gray-800 mt-2">${product.name}</p>
+                    <p class="text-center text-sm text-gray-600">$${product.price.toFixed(2)}</p>
+                    </div>
+                    `).join('');
+
+                const items = carousel.children;
+                const itemCount = items.length;
+                const itemWidth = 100 / 3; // Show 3 items at a time on desktop
+
+                function updateCarousel() {
+                    carousel.style.transform = `translateX(-${currentIndex * itemWidth}%)`;
+                }
+
+                document.getElementById('prevCarousel').addEventListener('click', () => {
+                    currentIndex = (currentIndex - 1 + itemCount) % itemCount;
+                    updateCarousel();
+                });
+
+                document.getElementById('nextCarousel').addEventListener('click', () => {
+                    currentIndex = (currentIndex + 1) % itemCount;
+                    updateCarousel();
+                });
+
+                window.addEventListener('resize', updateCarousel);
+            } catch (error) {
+                console.error('Error setting up 2D carousel:', error);
+                showNotification('Failed to initialize product carousel.');
+            }
+        }
+
+        // Check Admin Auth
+        function checkAdminAuth() {
+            try {
+                const isLoggedIn = JSON.parse(localStorage.getItem('isLoggedIn')) || false;
+                const userRole = localStorage.getItem('userRole');
+                const userEmail = localStorage.getItem('userEmail');
+
+                if (!isLoggedIn || userRole !== 'admin') {
+                    showNotification('Please log in as an admin to access the dashboard.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const user = users.find(u => u.email === userEmail);
+                if (!user) {
+                    localStorage.setItem('isLoggedIn', 'false');
+                    localStorage.removeItem('userRole');
+                    localStorage.removeItem('userEmail');
+                    showNotification('Admin account not found. Please log in again.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                currentAdminId = user.id;
+                document.getElementById('adminName').textContent = user.name;
+            } catch (error) {
+                console.error('Error checking admin auth:', error);
+                showNotification('Failed to authenticate admin.');
+            }
+        }
+
+        // Setup Navigation
+        function setupNavigation() {
+            try {
+                document.getElementById('dashboardLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('dashboard');
+                });
+                document.getElementById('usersLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('users');
+                });
+                document.getElementById('productsLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('products');
+                });
+                document.getElementById('categoriesLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('categories');
+                });
+                document.getElementById('ordersLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('orders');
+                });
+                document.getElementById('analyticsLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('analytics');
+                });
+                document.getElementById('settingsLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('settings');
+                    loadAdminSettingsForm();
+                });
+
+                document.getElementById('logoutBtn').addEventListener('click', () => {
+                    try {
+                        localStorage.setItem('isLoggedIn', 'false');
+                        localStorage.removeItem('userRole');
+                        localStorage.removeItem('userEmail');
+                        showNotification('Logged out successfully.');
+                        window.location.href = 'login.html';
+                    } catch (error) {
+                        console.error('Error during logout:', error);
+                        showNotification('Failed to log out.');
+                    }
+                });
+
+                const sidebar = document.getElementById('sidebar');
+                const sidebarOverlay = document.getElementById('sidebarOverlay');
+                const menuBtn = document.getElementById('menuBtn');
+                const closeSidebar = document.getElementById('closeSidebar');
+
+                menuBtn.addEventListener('click', () => {
+                    sidebar.classList.remove('-translate-x-full');
+                    sidebarOverlay.classList.remove('hidden');
+                    sidebar.classList.add('slide-in');
+                });
+
+                closeSidebar.addEventListener('click', () => {
+                    sidebar.classList.add('-translate-x-full');
+                    sidebarOverlay.classList.add('hidden');
+                    sidebar.classList.remove('slide-in');
+                });
+
+                sidebarOverlay.addEventListener('click', () => {
+                    sidebar.classList.add('-translate-x-full');
+                    sidebarOverlay.classList.add('hidden');
+                    sidebar.classList.remove('slide-in');
+                });
+            } catch (error) {
+                console.error('Error setting up navigation:', error);
+                showNotification('Failed to initialize navigation.');
+            }
+        }
+
+        // Show Section
+        function showSection(section) {
+            try {
+                document.getElementById('dashboardSection').classList.add('hidden');
+                document.getElementById('usersSection').classList.add('hidden');
+                document.getElementById('productsSection').classList.add('hidden');
+                document.getElementById('categoriesSection').classList.add('hidden');
+                document.getElementById('ordersSection').classList.add('hidden');
+                document.getElementById('analyticsSection').classList.add('hidden');
+                document.getElementById('settingsSection').classList.add('hidden');
+
+                document.querySelectorAll('#sidebar a').forEach(link => {
+                    link.classList.remove('bg-blue-50', 'hover:bg-blue-100');
+                    link.classList.add('hover:bg-gray-100');
+                });
+
+                document.getElementById(`${section}Section`).classList.remove('hidden');
+                document.getElementById(`${section}Link`).classList.add('bg-blue-50');
+                document.getElementById(`${section}Link`).classList.remove('hover:bg-gray-100');
+
+                currentSection = section;
+            } catch (error) {
+                console.error('Error showing section:', error);
+                showNotification('Failed to switch sections.');
+            }
+        }
+
+        // Setup Settings
+        function setupSettings() {
+            try {
+                const form = document.getElementById('adminSettingsForm');
+                const cancelBtn = document.getElementById('cancelSettings');
+                const pictureInput = document.getElementById('adminPicture');
+                const picturePreview = document.getElementById('adminPicturePreview');
+
+                cancelBtn.addEventListener('click', () => {
+                    form.reset();
+                    picturePreview.classList.add('hidden');
+                });
+
+                pictureInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            picturePreview.src = reader.result;
+                            picturePreview.classList.remove('hidden');
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+
+                form.addEventListener('submit',
+                    (e) => {
+                        e.preventDefault();
+                        const formData = new FormData(form);
+                        const userIndex = users.findIndex(u => u.id === currentAdminId);
+                        if (userIndex !== -1) {
+                            users[userIndex].name = formData.get('name');
+                            if (formData.get('password')) {
+                                users[userIndex].password = formData.get('password');
+                            }
+                            if (pictureInput.files[0]) {
+                                const reader = new FileReader();
+                                reader.onload = () => {
+                                    users[userIndex].picture = reader.result;
+                                    localStorage.setItem('users', JSON.stringify(users));
+                                    document.getElementById('adminName').textContent = users[userIndex].name;
+                                    showNotification('Profile updated successfully.');
+                                    form.reset();
+                                    picturePreview.classList.add('hidden');
+                                };
+                                reader.readAsDataURL(pictureInput.files[0]);
+                            } else {
+                                localStorage.setItem('users', JSON.stringify(users));
+                                document.getElementById('adminName').textContent = users[userIndex].name;
+                                showNotification('Profile updated successfully.');
+                                form.reset();
+                                picturePreview.classList.add('hidden');
+                            }
+                        }
+                    });
+
+                const exchangeRateForm = document.getElementById('exchangeRateForm');
+                const cancelExchangeRate = document.getElementById('cancelExchangeRate');
+
+                cancelExchangeRate.addEventListener('click',
+                    () => {
+                        exchangeRateForm.reset();
+                    });
+
+                exchangeRateForm.addEventListener('submit',
+                    (e) => {
+                        e.preventDefault();
+                        const newRate = parseFloat(document.getElementById('exchangeRate').value);
+                        if (isNaN(newRate) || newRate <= 0) {
+                            showNotification('Please enter a valid exchange rate.');
+                            return;
+                        }
+                        exchangeRate = newRate;
+                        localStorage.setItem('exchangeRate', exchangeRate);
+                        renderProductsTable();
+                        renderOrdersTable();
+                        showNotification('Exchange rate updated successfully.');
+                        exchangeRateForm.reset();
+                    });
+            } catch (error) {
+                console.error('Error setting up settings:',
+                    error);
+                showNotification('Failed to initialize settings.');
+            }
+        }
+
+        // Load Admin Settings Form
+        function loadAdminSettingsForm() {
+            try {
+                const user = users.find(u => u.id === currentAdminId);
+                if (user) {
+                    document.getElementById('adminNameInput').value = user.name;
+                    if (user.picture) {
+                        document.getElementById('adminPicturePreview').src = user.picture;
+                        document.getElementById('adminPicturePreview').classList.remove('hidden');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading admin settings:', error);
+                showNotification('Failed to load admin settings.');
+            }
+        }
+
+        // Update Exchange Rate Input
+        function updateExchangeRateInput() {
+            try {
+                document.getElementById('exchangeRate').value = exchangeRate;
+            } catch (error) {
+                console.error('Error updating exchange rate input:', error);
+                showNotification('Failed to update exchange rate input.');
+            }
+        }
+
+        // Setup Product Search and Filter
+        function setupProductSearchAndFilter() {
+            try {
+                const searchInput = document.getElementById('productSearch');
+                const categoryFilter = document.getElementById('categoryFilter');
+
+                function filterProducts() {
+                    const searchTerm = searchInput.value.toLowerCase();
+                    const selectedCategory = categoryFilter.value;
+
+                    const filteredProducts = products.filter(product => {
+                        const matchesSearch = product.name.toLowerCase().includes(searchTerm);
+                        const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
+                        return matchesSearch && matchesCategory;
+                    });
+
+                    const tableBody = document.getElementById('productsTableBody');
+                    if (filteredProducts.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-gray-500">No products found</td></tr>';
+                        return;
+                    }
+
+                    tableBody.innerHTML = filteredProducts.map(product => {
+                        const seller = users.find(u => u.id === product.sellerId) || {
+                            name: 'Unknown'
+                        };
+                        return `
+                        <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                        <img class="h-10 w-10 rounded-full object-cover" src="${product.image}" alt="${product.name}">
+                        </div>
+                        <div class="ml-4">
+                        <div class="text-sm font-medium text-gray-900">${product.name}</div>
+                        </div>
+                        </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 capitalize">${product.category || 'Uncategorized'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${product.price.toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">L$${convertPrice(product.price, 'LRD').toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${seller.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${product.status ? 'bg-green-100 text-green-800': 'bg-red-100 text-red-800'}">
+                        ${product.status ? 'Active': 'Inactive'}
+                        </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="deleteProduct(${product.id})" class="text-red-600 hover:text-red-900">Delete</button>
+                        </td>
+                        </tr>
+                        `;
+                    }).join('');
+                }
+
+                searchInput.addEventListener('input', filterProducts);
+                categoryFilter.addEventListener('change', filterProducts);
+            } catch (error) {
+                console.error('Error setting up product search and filter:', error);
+                showNotification('Failed to initialize product search and filter.');
+            }
+        }
+
+        // Check Delivery Notifications
+        function checkDeliveryNotifications() {
+            try {
+                const deliveryNotifications = notifications.filter(n => n.adminId === currentAdminId && !n.read);
+                deliveryNotifications.forEach(notification => {
+                    showNotification(notification.message);
+                    notification.read = true;
+                });
+                localStorage.setItem('sellerNotifications', JSON.stringify(notifications));
+            } catch (error) {
+                console.error('Error checking delivery notifications:', error);
+                showNotification('Failed to load notifications.');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                checkAdminAuth();
+                setup2DCarousel();
+                updateDashboardStats();
+                renderSellerApplications();
+                renderUsersTable();
+                renderCategoriesTable();
+                updateCategoryFilter();
+                renderProductsTable();
+                renderOrdersTable();
+                setupNavigation();
+                setupDeleteUserModal();
+                setupEditUserModal();
+                setupDeleteProductModal();
+                setupDeleteCategoryModal();
+                setupCategoryManagement();
+                setupOrderModal();
+                setupSettings();
+                setupProductSearchAndFilter();
+                updateExchangeRateInput();
+                setupAnalytics();
+                checkDeliveryNotifications();
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showNotification('An error occurred during initialization. Please try again.');
+            }
+        });
+    </script>
+
+    <!-- Order Details Modal -->
+    <div id="orderModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="order-modal p-6 modal-content">
+            <div class="flex items-center justify-between mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-t-lg">
+                <h2 class="text-2xl font-bold text-gray-800">Order Details</h2>
+                <button id="closeOrderModal" class="text-gray-600 hover:text-gray-800" aria-label="Close order modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="orderContent" class="space-y-4"></div>
+            <div class="mt-6 flex justify-end space-x-4">
+                <button id="updateOrderStatusPending" class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition hidden">Set Pending</button>
+                <button id="updateOrderStatusCompleted" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition hidden">Set Completed</button>
+                <button id="closeOrderDetailsBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

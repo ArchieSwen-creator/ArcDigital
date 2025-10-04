@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArcDigital - Seller Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        .slide-in { animation: slideIn 0.3s ease-out; }
+        .notification {
+            animation: fadeInOut 3s ease-in-out;
+        }
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; transform: translateY(10px); }
+            10%, 90% { opacity: 1; transform: translateY(0); }
+        }
+        .modal-content {
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        @keyframes modalSlideIn {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .order-modal {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .carousel-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .carousel {
+            display: flex;
+            width: 100%;
+            overflow: hidden;
+        }
+        .carousel-item {
+            flex: 0 0 100%;
+            min-width: 100%;
+            transition: transform 0.5s ease-in-out;
+        }
+        .carousel-item img {
+            width: 100%;
+            height: 50vw;
+            max-height: 500px;
+            min-height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        @media (max-width: 768px) {
+            .carousel-item img {
+                height: 60vw;
+                min-height: 150px;
+            }
+        }
+        @media (max-width: 640px) {
+            .carousel-item img {
+                height: 80vw;
+                min-height: 120px;
+            }
+        }
+        .carousel-indicator {
+            width: 10px;
+            height: 10px;
+            background-color: #d1d5db;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .carousel-indicator.active {
+            background-color: #2563eb;
+        }
+        .chat-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .chat-message {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        .chat-message.user {
+            background-color: #e0f2fe;
+            margin-left: 20%;
+        }
+        .chat-message.other {
+            background-color: #f3f4f6;
+            margin-right: 20%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-64 bg-white shadow-lg z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-2xl font-bold text-gray-800">ArcDigital</h2>
+                <button id="closeSidebar" class="lg:hidden text-gray-600 hover:text-gray-800" aria-label="Close sidebar">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <nav class="space-y-2">
+                <h3 class="text-xs font-semibold text-gray-500 uppercase mb-3">Dashboard</h3>
+                <a href="#" id="dashboardLink" class="flex items-center px-4 py-3 text-gray-700 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="#" id="productsLink" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2M4 13h2m8-8v4m-4-4v4m-4-4v4"></path>
+                    </svg>
+                    Products
+                </a>
+                <a href="#" id="ordersLink" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                    </svg>
+                    Orders
+                </a>
+                <a href="#" id="analyticsLink" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    Analytics
+                </a>
+                <a href="#" id="profileLink" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                    Profile
+                </a>
+                <a href="#" id="chatLink" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                    </svg>
+                    Chats
+                </a>
+            </nav>
+            <div class="mt-8">
+                <a href="index.html" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition w-full">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to Store
+                </a>
+            </div>
+            <div class="mt-4">
+                <button id="logoutBtn" class="flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-gray-100 transition w-full">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                    Logout
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="lg:ml-64">
+        <!-- Header -->
+        <header class="bg-white shadow-sm sticky top-0 z-30">
+            <div class="px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button id="menuBtn" class="lg:hidden text-gray-600 hover:text-gray-800" aria-label="Open sidebar">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+                        <h1 class="text-xl font-bold text-gray-800">Seller Dashboard</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-sm text-gray-600">
+                            Welcome, <span id="sellerName" class="font-semibold">Seller</span>
+                        </div>
+                        <button id="addProductBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition flex items-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            <span>Add Product</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Sections -->
+        <main class="p-4 md:p-6">
+            <!-- Dashboard Overview -->
+            <section id="dashboardSection" class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Dashboard Overview</h2>
+                <div class="mb-12">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Your Featured Products</h3>
+                    <div class="carousel-container">
+                        <div id="carousel" class="flex transition-transform duration-500 ease-in-out" role="region" aria-label="Featured products carousel">
+                            <!-- Carousel items will be populated by JavaScript -->
+                        </div>
+                        <button id="prevCarousel" class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-gray-800 bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75 transition-all" aria-label="Previous carousel item">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                        </button>
+                        <button id="nextCarousel" class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-gray-800 bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75 transition-all" aria-label="Next carousel item">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </button>
+                        <div id="carouselIndicators" class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+                            <!-- Indicators will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2M4 13h2m8-8v4m-4-4v4m-4-4v4"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Total Products</p>
+                                <p id="totalProducts" class="text-2xl font-semibold text-gray-800">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Total Orders</p>
+                                <p id="totalOrders" class="text-2xl font-semibold text-gray-800">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Completed Revenue</p>
+                                <p id="totalRevenue" class="text-2xl font-semibold text-gray-800">$0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-full bg-orange-100 text-orange-600 mr-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Pending Revenue</p>
+                                <p id="pendingRevenue" class="text-2xl font-semibold text-gray-800">$0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Activity</h3>
+                    <div id="recentActivity" class="space-y-4">
+                        <p class="text-gray-500 text-center py-4">No recent activity</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Management -->
+            <section id="productsSection" class="mb-8 hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Product Management</h2>
+                    <div class="flex items-center space-x-4">
+                        <input type="text" id="productSearch" placeholder="Search products..." class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Search products">
+                        <select id="categoryFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Filter by category">
+                            <option value="all">All Categories</option>
+                            <!-- Categories will be populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <div id="productsTable" class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Featured</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Orders Management -->
+            <section id="ordersSection" class="mb-8 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Order Management</h2>
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <div id="ordersTable" class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody" class="bg-white divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics -->
+            <section id="analyticsSection" class="mb-8 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Analytics</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Revenue Over Time</h3>
+                        <canvas id="revenueChart" class="h-64"></canvas>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Top Products</h3>
+                        <div id="topProducts" class="space-y-4">
+                            <p class="text-gray-500 text-center py-4">No data available</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Management -->
+            <section id="profileSection" class="mb-8 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Profile Management</h2>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <form id="profileForm" class="space-y-4">
+                        <div>
+                            <label for="profileName" class="block text-sm font-medium text-gray-700">Name</label>
+                            <input type="text" id="profileName" name="name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Seller name">
+                        </div>
+                        <div>
+                            <label for="profilePicture" class="block text-sm font-medium text-gray-700">Profile Picture</label>
+                            <input type="file" id="profilePicture" name="picture" accept="image/*" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Profile picture upload">
+                            <img id="profilePicturePreview" class="mt-2 w-24 h-24 object-cover rounded-full hidden" src="" alt="Profile picture preview">
+                        </div>
+                        <div>
+                            <label for="profilePassword" class="block text-sm font-medium text-gray-700">New Password (leave blank to keep current)</label>
+                            <input type="password" id="profilePassword" name="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="New password">
+                        </div>
+                        <div class="flex justify-end space-x-4">
+                            <button type="button" id="cancelProfile" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                            <button type="submit" id="saveProfile" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Save Profile</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Chats Management -->
+            <section id="chatSection" class="mb-8 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Chats</h2>
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">Product Chats</h3>
+                        <select id="chatProductFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Filter by product">
+                            <option value="all">All Products</option>
+                            <!-- Products will be populated dynamically -->
+                        </select>
+                    </div>
+                    <div id="chatMessages" class="chat-container mb-4"></div>
+                    <div class="flex space-x-2">
+                        <input type="text" id="chatInput" placeholder="Type your message..." class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button id="sendChatBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Send</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto modal-content">
+            <div class="p-6 border-b flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50">
+                <h2 id="productModalTitle" class="text-2xl font-bold text-gray-800">Add Product</h2>
+                <button id="closeProductModal" class="text-gray-600 hover:text-gray-800" aria-label="Close product modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="productForm" class="p-6 space-y-4">
+                <input type="hidden" id="productId" name="id">
+                <input type="hidden" id="productVersion" name="version">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="productName" class="block text-sm font-medium text-gray-700">Product Name</label>
+                        <input type="text" id="productName" name="name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Product name">
+                    </div>
+                    <div>
+                        <label for="productPrice" class="block text-sm font-medium text-gray-700">Price (USD)</label>
+                        <input type="number" id="productPrice" name="price" step="0.01" min="0" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Product price">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="productCategory" class="block text-sm font-medium text-gray-700">Category</label>
+                        <select id="productCategory" name="category" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Product category">
+                            <option value="" disabled selected>Select Category</option>
+                            <!-- Categories will be populated dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="productRating" class="block text-sm font-medium text-gray-700">Rating</label>
+                        <input type="number" id="productRating" name="rating" step="0.1" min="0" max="5" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Product rating">
+                    </div>
+                </div>
+                <div>
+                    <label for="productImage" class="block text-sm font-medium text-gray-700">Product Image</label>
+                    <input type="file" id="productImage" name="image" accept="image/*" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Product image upload">
+                    <img id="productImagePreview" class="mt-2 w-24 h-24 object-cover rounded hidden" src="" alt="Product image preview">
+                </div>
+                <div>
+                    <label for="productDescription" class="block text-sm font-medium text-gray-700">Description</label>
+                    <textarea id="productDescription" name="description" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Product description"></textarea>
+                </div>
+                <div>
+                    <label for="productStock" class="block text-sm font-medium text-gray-700">Stock Quantity</label>
+                    <input type="number" id="productStock" name="stock" min="0" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Product stock quantity">
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="productStatus" name="status" class="mr-2 text-blue-600">
+                        <label for="productStatus" class="text-sm font-medium text-gray-700">Active (visible in store)</label>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="productFeatured" name="featured" class="mr-2 text-blue-600">
+                        <label for="productFeatured" class="text-sm font-medium text-gray-700">Featured (show in carousel)</label>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-4 pt-4">
+                    <button type="button" id="cancelProduct" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                    <button type="submit" id="saveProduct" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6 modal-content">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-gray-800">Confirm Deletion</h2>
+                <button id="closeDeleteModal" class="text-gray-600 hover:text-gray-800" aria-label="Close delete modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <p class="text-gray-600 mb-6">Are you sure you want to delete this product? This action can be undone by contacting support.</p>
+            <div class="flex justify-end space-x-4">
+                <button id="cancelDelete" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+                <button id="confirmDelete" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="order-modal p-6 modal-content">
+            <div class="flex items-center justify-between mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-t-lg">
+                <h2 class="text-2xl font-bold text-gray-800">Order Details</h2>
+                <button id="closeOrderModal" class="text-gray-600 hover:text-gray-800" aria-label="Close order modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="orderContent" class="space-y-4"></div>
+            <div class="mt-6 flex justify-end">
+                <button id="closeOrderDetailsBtn" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let sellerOrders = JSON.parse(localStorage.getItem('sellerOrders')) || [];
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let chats = JSON.parse(localStorage.getItem('chats')) || [];
+        let notifications = JSON.parse(localStorage.getItem('sellerNotifications')) || [];
+        let categories = JSON.parse(localStorage.getItem('categories')) || [];
+        let currentEditingProductId = null;
+        let currentDeletingProductId = null;
+        let currentSection = 'dashboard';
+        let currentSellerId = null;
+        let exchangeRate = parseFloat(localStorage.getItem('exchangeRate')) || 195;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                checkSellerAuth();
+                updateAll();
+                renderOrdersTable();
+                setupNavigation();
+                setupProductModal();
+                setupDeleteModal();
+                setupOrderModal();
+                setupProductSearchAndFilter();
+                setupProfileForm();
+                setupChatSection();
+                checkDeliveryNotifications();
+                checkStockNotifications();
+                checkChatNotifications();
+                setupAnalytics();
+                updateCategoryFilter();
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showNotification('An error occurred during initialization. Please try again.');
+            }
+        });
+
+        // Sanitize Input to Prevent XSS
+        function sanitizeInput(input) {
+            const div = document.createElement('div');
+            div.textContent = input;
+            return div.innerHTML;
+        }
+
+        // Check Seller Authentication
+        function checkSellerAuth() {
+            try {
+                const isLoggedIn = JSON.parse(localStorage.getItem('isLoggedIn')) || false;
+                const userRole = localStorage.getItem('userRole');
+                const userEmail = localStorage.getItem('userEmail');
+                
+                if (!isLoggedIn || userRole !== 'seller') {
+                    showNotification('Please log in as a seller to access the dashboard.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                const user = users.find(u => u.email === userEmail);
+                if (!user || user.status !== 'approved') {
+                    localStorage.setItem('isLoggedIn', 'false');
+                    localStorage.removeItem('userRole');
+                    localStorage.removeItem('userEmail');
+                    showNotification('Seller account not approved. Please contact an admin.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                currentSellerId = user.id;
+                document.getElementById('sellerName').textContent = user.name;
+            } catch (error) {
+                console.error('Error checking seller auth:', error);
+                showNotification('Failed to authenticate. Please try again.');
+            }
+        }
+
+        // Convert Price
+        function convertPrice(price, currency) {
+            try {
+                return currency === 'USD' ? price : price * exchangeRate;
+            } catch (error) {
+                console.error('Error converting price:', error);
+                return price;
+            }
+        }
+
+        // Show Notification
+        function showNotification(message) {
+            try {
+                document.querySelectorAll('.notification').forEach(n => n.remove());
+                const notification = document.createElement('div');
+                notification.className = 'notification fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center space-x-2 z-50';
+                notification.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>${sanitizeInput(message)}</span>
+                `;
+                document.body.appendChild(notification);
+                setTimeout(() => notification.remove(), 3000);
+            } catch (error) {
+                console.error('Error showing notification:', error);
+            }
+        }
+
+        // Check Delivery Notifications
+        function checkDeliveryNotifications() {
+            try {
+                const unreadNotifications = notifications.filter(n => n.sellerId === currentSellerId && !n.read);
+                unreadNotifications.forEach(notification => {
+                    showNotification(notification.message);
+                    notification.read = true;
+                });
+                localStorage.setItem('sellerNotifications', JSON.stringify(notifications));
+            } catch (error) {
+                console.error('Error checking notifications:', error);
+                showNotification('Failed to load notifications.');
+            }
+        }
+
+        // Check Stock Notifications
+        function checkStockNotifications() {
+            try {
+                const lowStockThreshold = 5;
+                const lowStockProducts = products.filter(p => 
+                    p.sellerId === currentSellerId && 
+                    !p.deleted &&
+                    p.stock <= lowStockThreshold && 
+                    p.stock > 0 && 
+                    !notifications.some(n => n.productId === p.id && n.message.includes('low stock'))
+                );
+                const outOfStockProducts = products.filter(p => 
+                    p.sellerId === currentSellerId && 
+                    !p.deleted &&
+                    p.stock === 0 && 
+                    !notifications.some(n => n.productId === p.id && n.message.includes('out of stock'))
+                );
+                lowStockProducts.forEach(product => {
+                    const notification = {
+                        id: Date.now(),
+                        sellerId: currentSellerId,
+                        productId: product.id,
+                        message: `Product "${sanitizeInput(product.name)}" is low on stock (${product.stock} units remaining)!`,
+                        read: false
+                    };
+                    notifications.push(notification);
+                    showNotification(notification.message);
+                });
+                outOfStockProducts.forEach(product => {
+                    const notification = {
+                        id: Date.now(),
+                        sellerId: currentSellerId,
+                        productId: product.id,
+                        message: `Product "${sanitizeInput(product.name)}" is out of stock!`,
+                        read: false
+                    };
+                    notifications.push(notification);
+                    showNotification(notification.message);
+                });
+                localStorage.setItem('sellerNotifications', JSON.stringify(notifications));
+            } catch (error) {
+                console.error('Error checking stock notifications:', error);
+                showNotification('Failed to check stock levels.');
+            }
+        }
+
+        // Check Chat Notifications
+        function checkChatNotifications() {
+            try {
+                const unreadChats = chats.filter(chat => 
+                    chat.sellerId === currentSellerId && 
+                    chat.sender !== 'seller' && 
+                    !chat.read
+                );
+                unreadChats.forEach(chat => {
+                    const product = products.find(p => p.id === chat.productId && !p.deleted);
+                    showNotification(`New message about "${product ? sanitizeInput(product.name) : 'Unknown Product'}": ${sanitizeInput(chat.message)}`);
+                    chat.read = true;
+                });
+                localStorage.setItem('chats', JSON.stringify(chats));
+            } catch (error) {
+                console.error('Error checking chat notifications:', error);
+                showNotification('Failed to check chat notifications.');
+            }
+        }
+
+        // Update Category Filter
+        function updateCategoryFilter() {
+            try {
+                const categoryFilter = document.getElementById('categoryFilter');
+                const productCategory = document.getElementById('productCategory');
+                categoryFilter.innerHTML = `<option value="all">All Categories</option>` + 
+                    categories.map(category => `<option value="${category.name}">${sanitizeInput(category.name.charAt(0).toUpperCase() + category.name.slice(1))}</option>`).join('');
+                productCategory.innerHTML = `<option value="" disabled selected>Select Category</option>` + 
+                    categories.map(category => `<option value="${category.name}">${sanitizeInput(category.name.charAt(0).toUpperCase() + category.name.slice(1))}</option>`).join('');
+            } catch (error) {
+                console.error('Error updating category filter:', error);
+                showNotification('Failed to load categories.');
+            }
+        }
+
+        // Carousel Setup
+        function setupCarousel() {
+            try {
+                const carousel = document.getElementById('carousel');
+                const prevBtn = document.getElementById('prevCarousel');
+                const nextBtn = document.getElementById('nextCarousel');
+                const indicatorsContainer = document.getElementById('carouselIndicators');
+                let currentIndex = 0;
+                let autoSlideInterval;
+
+                const featuredProducts = products.filter(p => p.sellerId === currentSellerId && p.featured && !p.deleted);
+                if (featuredProducts.length === 0) {
+                    carousel.innerHTML = '<p class="text-gray-500 text-center py-4">No featured products available</p>';
+                    prevBtn.style.display = 'none';
+                    nextBtn.style.display = 'none';
+                    indicatorsContainer.style.display = 'none';
+                    return;
+                }
+
+                featuredProducts.forEach(product => {
+                    const img = new Image();
+                    img.src = product.image || 'https://via.placeholder.com/600x400?text=No+Image';
+                });
+
+                carousel.innerHTML = featuredProducts.map(product => `
+                    <div class="carousel-item relative">
+                        <img src="${product.image || 'https://via.placeholder.com/600x400?text=No+Image'}" alt="${sanitizeInput(product.name)}" class="w-full">
+                        <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white text-center py-2">
+                            ${sanitizeInput(product.name)} (Stock: ${product.stock || 0})
+                        </div>
+                    </div>
+                `).join('');
+
+                indicatorsContainer.innerHTML = featuredProducts.map((_, index) => `
+                    <div class="carousel-indicator ${index === 0 ? 'active' : ''}" data-index="${index}"></div>
+                `).join('');
+
+                function updateCarousel() {
+                    carousel.style.transform = `translateX(-${currentIndex * 100}%)`;
+                    document.querySelectorAll('.carousel-indicator').forEach((indicator, index) => {
+                        indicator.classList.toggle('active', index === currentIndex);
+                    });
+                }
+
+                function startAutoSlide() {
+                    autoSlideInterval = setInterval(() => {
+                        currentIndex = (currentIndex + 1) % featuredProducts.length;
+                        updateCarousel();
+                    }, 5000);
+                }
+
+                function stopAutoSlide() {
+                    clearInterval(autoSlideInterval);
+                }
+
+                prevBtn.addEventListener('click', () => {
+                    stopAutoSlide();
+                    currentIndex = (currentIndex - 1 + featuredProducts.length) % featuredProducts.length;
+                    updateCarousel();
+                    startAutoSlide();
+                });
+
+                nextBtn.addEventListener('click', () => {
+                    stopAutoSlide();
+                    currentIndex = (currentIndex + 1) % featuredProducts.length;
+                    updateCarousel();
+                    startAutoSlide();
+                });
+
+                indicatorsContainer.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('carousel-indicator')) {
+                        stopAutoSlide();
+                        currentIndex = parseInt(e.target.dataset.index);
+                        updateCarousel();
+                        startAutoSlide();
+                    }
+                });
+
+                carousel.addEventListener('mouseenter', stopAutoSlide);
+                carousel.addEventListener('mouseleave', startAutoSlide);
+
+                let touchStartX = 0;
+                carousel.addEventListener('touchstart', (e) => {
+                    touchStartX = e.touches[0].clientX;
+                });
+                carousel.addEventListener('touchend', (e) => {
+                    const touchEndX = e.changedTouches[0].clientX;
+                    if (touchEndX < touchStartX - 50) {
+                        stopAutoSlide();
+                        currentIndex = (currentIndex + 1) % featuredProducts.length;
+                        updateCarousel();
+                        startAutoSlide();
+                    } else if (touchEndX > touchStartX + 50) {
+                        stopAutoSlide();
+                        currentIndex = (currentIndex - 1 + featuredProducts.length) % featuredProducts.length;
+                        updateCarousel();
+                        startAutoSlide();
+                    }
+                });
+
+                startAutoSlide();
+                window.addEventListener('resize', updateCarousel);
+            } catch (error) {
+                console.error('Error setting up carousel:', error);
+                showNotification('Failed to load carousel.');
+            }
+        }
+
+        // Update Dashboard Stats
+        function updateDashboardStats() {
+            try {
+                const sellerProducts = products.filter(p => p.sellerId === currentSellerId && !p.deleted);
+                const sellerSpecificOrders = sellerOrders.filter(order => 
+                    order.items.some(item => item.sellerId === currentSellerId)
+                );
+                const completedRevenue = sellerSpecificOrders
+                    .filter(o => o.status === 'completed')
+                    .reduce((sum, order) => sum + order.items
+                        .filter(item => item.sellerId === currentSellerId)
+                        .reduce((itemSum, item) => itemSum + item.price * item.quantity, 0), 0);
+                const pendingRevenue = sellerSpecificOrders
+                    .filter(o => o.status === 'pending')
+                    .reduce((sum, order) => sum + order.items
+                        .filter(item => item.sellerId === currentSellerId)
+                        .reduce((itemSum, item) => itemSum + item.price * item.quantity, 0), 0);
+                
+                document.getElementById('totalProducts').textContent = sellerProducts.length;
+                document.getElementById('totalOrders').textContent = sellerSpecificOrders.length;
+                document.getElementById('totalRevenue').textContent = `$${completedRevenue.toFixed(2)}`;
+                document.getElementById('pendingRevenue').textContent = `$${pendingRevenue.toFixed(2)}`;
+                updateRecentActivity();
+                updateAnalytics();
+            } catch (error) {
+                console.error('Error updating dashboard stats:', error);
+                showNotification('Failed to update dashboard stats.');
+            }
+        }
+
+        // Consolidated Update Function
+        function updateAll() {
+            renderProductsTable();
+            updateDashboardStats();
+            setupCarousel();
+        }
+
+        // Update Recent Activity
+        function updateRecentActivity() {
+            try {
+                const recentActivity = document.getElementById('recentActivity');
+                const sellerProducts = products.filter(p => p.sellerId === currentSellerId && !p.deleted);
+                const sellerSpecificOrders = sellerOrders.filter(order => 
+                    order.items.some(item => item.sellerId === currentSellerId)
+                );
+                
+                if (sellerSpecificOrders.length === 0 && sellerProducts.length === 0) {
+                    recentActivity.innerHTML = '<p class="text-gray-500 text-center py-4">No recent activity</p>';
+                    return;
+                }
+                
+                let activityHTML = `
+                    <div class="flex justify-between mb-4">
+                        <button id="bulkDeleteActivity" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Delete Selected</button>
+                        <button id="downloadActivityPDF" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Download as PDF</button>
+                    </div>
+                `;
+                const activities = [];
+                
+                const recentOrders = sellerSpecificOrders.slice(-5).reverse();
+                recentOrders.forEach(order => {
+                    const orderTotal = order.items
+                        .filter(item => item.sellerId === currentSellerId)
+                        .reduce((sum, item) => sum + item.price * item.quantity, 0);
+                    activities.push({
+                        id: `order-${order.id}`,
+                        type: 'order',
+                        description: `New order #${order.id} (${order.status})`,
+                        date: new Date(order.date).toLocaleDateString(),
+                        amount: convertPrice(orderTotal, order.currency).toFixed(2),
+                        currency: order.currency
+                    });
+                });
+                
+                const recentProducts = sellerProducts.slice(-3).reverse();
+                recentProducts.forEach(product => {
+                    activities.push({
+                        id: `product-${product.id}`,
+                        type: 'product',
+                        description: `Added "${sanitizeInput(product.name)}"`,
+                        category: product.category,
+                        date: new Date().toLocaleDateString(),
+                        amount: product.price.toFixed(2),
+                        currency: 'USD'
+                    });
+                });
+                
+                activities.sort((a, b) => new Date(b.date) - new Date(a.date));
+                activityHTML += activities.map(activity => `
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                        <div class="flex items-center">
+                            <input type="checkbox" class="mr-2 activity-checkbox" value="${activity.id}">
+                            <div class="p-2 rounded-full ${activity.type === 'order' ? 'bg-green-100 text-green-600' : 'bg-blue-100 text-blue-600'} mr-3">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${activity.type === 'order' ? 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z' : 'M12 6v6m0 0v6m0-6h6m-6 0H6'}"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-800">${sanitizeInput(activity.description)}</p>
+                                <p class="text-xs text-gray-500">${sanitizeInput(activity.category || activity.date)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm font-semibold text-gray-800">${activity.currency === 'USD' ? '$' : 'L$'}${activity.amount}</span>
+                            <button onclick="deleteSingleActivity('${activity.id}')" class="text-red-600 hover:text-red-900" aria-label="Delete activity ${activity.description}">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                recentActivity.innerHTML = activityHTML;
+                
+                document.getElementById('bulkDeleteActivity').addEventListener('click', () => {
+                    const checkboxes = document.querySelectorAll('.activity-checkbox:checked');
+                    const ids = Array.from(checkboxes).map(cb => cb.value);
+                    if (ids.length === 0) {
+                        showNotification('Please select at least one activity to delete.');
+                        return;
+                    }
+                    ids.forEach(id => deleteSingleActivity(id));
+                    showNotification('Selected activities deleted successfully.');
+                });
+                
+                document.getElementById('downloadActivityPDF').addEventListener('click', () => {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    doc.text('Seller Recent Activity', 10, 10);
+                    activities.forEach((activity, index) => {
+                        doc.text(`${index + 1}. ${sanitizeInput(activity.description)} - ${activity.date} - ${activity.currency === 'USD' ? '$' : 'L$'}${activity.amount}`, 10, 20 + index * 10);
+                    });
+                    doc.save('seller_recent_activity.pdf');
+                });
+            } catch (error) {
+                console.error('Error updating recent activity:', error);
+                showNotification('Failed to load recent activity.');
+            }
+        }
+
+        // Delete Single Activity
+        function deleteSingleActivity(activityId) {
+            try {
+                if (activityId.startsWith('order-')) {
+                    const orderId = parseInt(activityId.split('-')[1]);
+                    sellerOrders = sellerOrders.filter(order => order.id !== orderId);
+                    localStorage.setItem('sellerOrders', JSON.stringify(sellerOrders));
+                } else if (activityId.startsWith('product-')) {
+                    const productId = parseInt(activityId.split('-')[1]);
+                    products = products.map(p => 
+                        p.id === productId && p.sellerId === currentSellerId 
+                        ? { ...p, deleted: true } 
+                        : p
+                    );
+                    localStorage.setItem('products', JSON.stringify(products));
+                }
+                updateAll();
+                renderOrdersTable();
+                showNotification('Activity deleted successfully.');
+            } catch (error) {
+                console.error('Error deleting activity:', error);
+                showNotification('Failed to delete activity.');
+            }
+        }
+
+        // Setup Analytics
+        function setupAnalytics() {
+            try {
+                const revenueData = [];
+                const labels = [];
+                const today = new Date();
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() - i);
+                    const dateString = date.toLocaleDateString();
+                    labels.push(dateString);
+                    const dailyRevenue = sellerOrders
+                        .filter(o => o.items.some(item => item.sellerId === currentSellerId) && new Date(o.date).toLocaleDateString() === dateString && o.status === 'completed')
+                        .reduce((sum, order) => sum + order.items
+                            .filter(item => item.sellerId === currentSellerId)
+                            .reduce((itemSum, item) => itemSum + item.price * item.quantity, 0), 0);
+                    revenueData.push(dailyRevenue);
+                }
+
+                new Chart(document.getElementById('revenueChart'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Revenue ($)',
+                            data: revenueData,
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+
+                updateTopProducts();
+            } catch (error) {
+                console.error('Error setting up analytics:', error);
+                showNotification('Failed to initialize analytics.');
+            }
+        }
+
+        // Update Top Products
+        function updateTopProducts() {
+            try {
+                const topProductsDiv = document.getElementById('topProducts');
+                const sellerSpecificOrders = sellerOrders.filter(order => 
+                    order.items.some(item => item.sellerId === currentSellerId)
+                );
+                const productSales = {};
+                
+                sellerSpecificOrders.forEach(order => {
+                    order.items
+                        .filter(item => item.sellerId === currentSellerId)
+                        .forEach(item => {
+                            if (!productSales[item.productId]) {
+                                const product = products.find(p => p.id === item.productId && !p.deleted);
+                                productSales[item.productId] = {
+                                    name: product ? sanitizeInput(product.name) : 'Unknown',
+                                    total: 0
+                                };
+                            }
+                            productSales[item.productId].total += item.price * item.quantity;
+                        });
+                });
+
+                const sortedProducts = Object.entries(productSales)
+                    .map(([id, data]) => ({ id, ...data }))
+                    .sort((a, b) => b.total - a.total)
+                    .slice(0, 5);
+
+                if (sortedProducts.length === 0) {
+                    topProductsDiv.innerHTML = '<p class="text-gray-500 text-center py-4">No sales data available</p>';
+                    return;
+                }
+
+                topProductsDiv.innerHTML = sortedProducts.map(product => `
+                    <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                        <div class="text-sm text-gray-900">${sanitizeInput(product.name)}</div>
+                        <div class="text-sm font-semibold text-gray-800">$${product.total.toFixed(2)}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error updating top products:', error);
+                showNotification('Failed to load top products.');
+            }
+        }
+
+        // Update Analytics
+        function updateAnalytics() {
+            try {
+                setupAnalytics();
+            } catch (error) {
+                console.error('Error updating analytics:', error);
+                showNotification('Failed to update analytics.');
+            }
+        }
+
+        // Setup Navigation
+        function setupNavigation() {
+            try {
+                document.getElementById('dashboardLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('dashboard');
+                });
+                document.getElementById('productsLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('products');
+                });
+                document.getElementById('ordersLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('orders');
+                });
+                document.getElementById('analyticsLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('analytics');
+                });
+                document.getElementById('profileLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('profile');
+                });
+                document.getElementById('chatLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('chat');
+                });
+                document.getElementById('addProductBtn').addEventListener('click', () => {
+                    openProductModal();
+                });
+                document.getElementById('logoutBtn').addEventListener('click', () => {
+                    localStorage.setItem('isLoggedIn', 'false');
+                    localStorage.removeItem('userRole');
+                    localStorage.removeItem('userEmail');
+                    window.location.href = 'login.html';
+                });
+
+                const sidebar = document.getElementById('sidebar');
+                const sidebarOverlay = document.getElementById('sidebarOverlay');
+                const menuBtn = document.getElementById('menuBtn');
+                const closeSidebar = document.getElementById('closeSidebar');
+
+                menuBtn.addEventListener('click', () => {
+                    sidebar.classList.remove('-translate-x-full');
+                    sidebarOverlay.classList.remove('hidden');
+                    sidebar.classList.add('slide-in');
+                });
+
+                closeSidebar.addEventListener('click', () => {
+                    sidebar.classList.add('-translate-x-full');
+                    sidebarOverlay.classList.add('hidden');
+                    sidebar.classList.remove('slide-in');
+                });
+
+                sidebarOverlay.addEventListener('click', () => {
+                    sidebar.classList.add('-translate-x-full');
+                    sidebarOverlay.classList.add('hidden');
+                    sidebar.classList.remove('slide-in');
+                });
+            } catch (error) {
+                console.error('Error setting up navigation:', error);
+                showNotification('Failed to initialize navigation.');
+            }
+        }
+
+        // Show Section
+        function showSection(section) {
+            try {
+                document.getElementById('dashboardSection').classList.add('hidden');
+                document.getElementById('productsSection').classList.add('hidden');
+                document.getElementById('ordersSection').classList.add('hidden');
+                document.getElementById('analyticsSection').classList.add('hidden');
+                document.getElementById('profileSection').classList.add('hidden');
+                document.getElementById('chatSection').classList.add('hidden');
+                
+                document.querySelectorAll('#sidebar a').forEach(link => {
+                    link.classList.remove('bg-blue-50', 'hover:bg-blue-100');
+                    link.classList.add('hover:bg-gray-100');
+                });
+                
+                document.getElementById(`${section}Section`).classList.remove('hidden');
+                document.getElementById(`${section}Link`).classList.add('bg-blue-50');
+                document.getElementById(`${section}Link`).classList.remove('hover:bg-gray-100');
+                
+                currentSection = section;
+                if (section === 'dashboard') {
+                    setupCarousel();
+                }
+                if (section === 'profile') {
+                    loadProfileForm();
+                }
+                if (section === 'chat') {
+                    setupChatProductFilter();
+                    renderChat('all');
+                }
+            } catch (error) {
+                console.error('Error showing section:', error);
+                showNotification('Failed to load section.');
+            }
+        }
+
+        // Render Products Table
+        function renderProductsTable() {
+            try {
+                const tableBody = document.getElementById('productsTableBody');
+                const sellerProducts = products.filter(p => p.sellerId === currentSellerId && !p.deleted);
+                
+                if (sellerProducts.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                                No products found. <button id="addFirstProduct" class="text-blue-600 hover:underline">Add your first product</button>
+                            </td>
+                        </tr>
+                    `;
+                    document.getElementById('addFirstProduct')?.addEventListener('click', () => {
+                        openProductModal();
+                    });
+                    return;
+                }
+                
+                tableBody.innerHTML = sellerProducts.map(product => `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 h-10 w-10">
+                                    <img class="h-10 w-10 rounded-full object-cover" src="${product.image || 'https://via.placeholder.com/40?text=No+Image'}" alt="${sanitizeInput(product.name)}">
+                                </div>
+                                <div class="ml-4">
+                                    <div class="text-sm font-medium text-gray-900">${sanitizeInput(product.name)}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900 capitalize">${sanitizeInput(product.category)}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">$${product.price.toFixed(2)}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${product.status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                ${product.status ? 'Active' : 'Inactive'}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${product.featured ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}">
+                                ${product.featured ? 'Featured' : 'Not Featured'}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${product.stock === 0 ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800'}">
+                                Stock: ${product.stock || 0}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button onclick="editProduct(${product.id})" class="text-blue-600 hover:text-blue-900 mr-3" aria-label="Edit product ${sanitizeInput(product.name)}">Edit</button>
+                            <button onclick="deleteProduct(${product.id})" class="text-red-600 hover:text-red-900" aria-label="Delete product ${sanitizeInput(product.name)}">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error rendering products table:', error);
+                showNotification('Failed to load products.');
+            }
+        }
+
+        // Render Orders Table
+        function renderOrdersTable() {
+            try {
+                const tableBody = document.getElementById('ordersTableBody');
+                const sellerSpecificOrders = sellerOrders.filter(order => 
+                    order.items.some(item => item.sellerId === currentSellerId)
+                );
+                
+                if (sellerSpecificOrders.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+                                No orders found.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                tableBody.innerHTML = sellerSpecificOrders.map(order => {
+                    const orderTotal = order.items
+                        .filter(item => item.sellerId === currentSellerId)
+                        .reduce((sum, item) => sum + item.price * item.quantity, 0);
+                    return `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#${order.id}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">${sanitizeInput(order.customerName)}</div>
+                                <div class="text-sm text-gray-500">${sanitizeInput(order.customerEmail)}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${new Date(order.date).toLocaleDateString()}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${order.currency === 'USD' ? '$' : 'L$'}${convertPrice(orderTotal, order.currency).toFixed(2)}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${order.status === 'completed' ? 'bg-green-100 text-green-800' : order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}">
+                                    ${sanitizeInput(order.status.charAt(0).toUpperCase() + order.status.slice(1))}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button onclick="viewOrder(${order.id})" class="text-blue-600 hover:text-blue-900" aria-label="View order #${order.id}">View</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error rendering orders table:', error);
+                showNotification('Failed to load orders.');
+            }
+        }
+
+        // View Order
+function viewOrder(orderId) {
+    try {
+        const order = sellerOrders.find(o => o.id === orderId && o.items.some(item => item.sellerId === currentSellerId));
+        if (!order) {
+            showNotification('Order not found or you do not have access.');
+            return;
+        }
+
+        const orderContent = document.getElementById('orderContent');
+        const date = new Date(order.date).toLocaleString();
+        const sellerItems = order.items.filter(item => item.sellerId === currentSellerId);
+        const orderTotal = sellerItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+        orderContent.innerHTML = `
+            <div class="text-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">ArcDigital</h3>
+                <p class="text-sm text-gray-500">Order #${order.id}</p>
+                <p class="text-sm text-gray-500">Date: ${sanitizeInput(date)}</p>
+            </div>
+            <div class="border-t pt-4">
+                <h4 class="text-lg font-semibold text-gray-800">Customer Details</h4>
+                <p class="text-sm text-gray-600">Name: ${sanitizeInput(order.customerName)}</p>
+                <p class="text-sm text-gray-600">Email: ${sanitizeInput(order.customerEmail)}</p>
+                <p class="text-sm text-gray-600">Address: ${sanitizeInput(order.address)}</p>
+            </div>
+            <div class="border-t pt-4 mt-4">
+                <h4 class="text-lg font-semibold text-gray-800">Order Items</h4>
+                <div class="space-y-2">
+                    ${sellerItems.map(item => {
+                        const product = products.find(p => p.id === item.productId && !p.deleted) || { name: 'Unknown Product', image: 'https://via.placeholder.com/40?text=No+Image' };
+                        return `
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <img class="h-10 w-10 rounded-full object-cover mr-3" src="${product.image}" alt="${sanitizeInput(product.name)}">
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-800">${sanitizeInput(product.name)}</p>
+                                        <p class="text-sm text-gray-500">Qty: ${item.quantity}</p>
+                                    </div>
+                                </div>
+                                <p class="text-sm font-semibold text-gray-800">$${item.price.toFixed(2)}</p>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+            <div class="border-t pt-4 mt-4">
+                <p class="text-sm font-semibold text-gray-800">Total: $${orderTotal.toFixed(2)}</p>
+                <p class="text-sm text-gray-600">Status: ${sanitizeInput(order.status.charAt(0).toUpperCase() + order.status.slice(1))}</p>
+            </div>
+        `;
+        document.getElementById('orderModal').classList.remove('hidden');
+    } catch (error) {
+        console.error('Error viewing order:', error);
+        showNotification('Failed to load order details.');
+    }
+}
+
+// Setup Order Modal
+function setupOrderModal() {
+    try {
+        const modal = document.getElementById('orderModal');
+        const closeBtn = document.getElementById('closeOrderModal');
+        const closeDetailsBtn = document.getElementById('closeOrderDetailsBtn');
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+        });
+
+        closeDetailsBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+    } catch (error) {
+        console.error('Error setting up order modal:', error);
+        showNotification('Failed to initialize order modal.');
+    }
+}
+
+// Setup Product Modal
+function setupProductModal() {
+    try {
+        const modal = document.getElementById('productModal');
+        const closeBtn = document.getElementById('closeProductModal');
+        const cancelBtn = document.getElementById('cancelProduct');
+        const form = document.getElementById('productForm');
+        const imageInput = document.getElementById('productImage');
+        const imagePreview = document.getElementById('productImagePreview');
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            form.reset();
+            imagePreview.classList.add('hidden');
+            currentEditingProductId = null;
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            form.reset();
+            imagePreview.classList.add('hidden');
+            currentEditingProductId = null;
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+                form.reset();
+                imagePreview.classList.add('hidden');
+                currentEditingProductId = null;
+            }
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveProduct();
+        });
+
+        imageInput.addEventListener('change', () => {
+            const file = imageInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    imagePreview.src = reader.result;
+                    imagePreview.classList.remove('hidden');
+                };
+                reader.onerror = () => {
+                    showNotification('Failed to preview image.');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                imagePreview.classList.add('hidden');
+            }
+        });
+    } catch (error) {
+        console.error('Error setting up product modal:', error);
+        showNotification('Failed to initialize product modal.');
+    }
+}
+
+// Open Product Modal
+function openProductModal(productId = null) {
+    try {
+        const modal = document.getElementById('productModal');
+        const title = document.getElementById('productModalTitle');
+        const form = document.getElementById('productForm');
+        const imagePreview = document.getElementById('productImagePreview');
+
+        form.reset();
+        imagePreview.classList.add('hidden');
+        currentEditingProductId = productId;
+
+        if (productId) {
+            const product = products.find(p => p.id === productId && p.sellerId === currentSellerId && !p.deleted);
+            if (!product) {
+                showNotification('Product not found or you do not have access.');
+                return;
+            }
+            title.textContent = 'Edit Product';
+            document.getElementById('productId').value = product.id;
+            document.getElementById('productVersion').value = product.version || 0;
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productRating').value = product.rating;
+            document.getElementById('productDescription').value = product.description;
+            document.getElementById('productStatus').checked = product.status;
+            document.getElementById('productFeatured').checked = product.featured;
+            document.getElementById('productStock').value = product.stock;
+            if (product.image) {
+                imagePreview.src = product.image;
+                imagePreview.classList.remove('hidden');
+            }
+        } else {
+            title.textContent = 'Add Product';
+            document.getElementById('productId').value = '';
+            document.getElementById('productVersion').value = '';
+        }
+
+        modal.classList.remove('hidden');
+    } catch (error) {
+        console.error('Error opening product modal:', error);
+        showNotification('Failed to open product modal.');
+    }
+}
+
+// Save Product
+function saveProduct() {
+    try {
+        const form = document.getElementById('productForm');
+        const formData = new FormData(form);
+        const name = formData.get('name').trim();
+        const price = parseFloat(formData.get('price'));
+        const rating = parseFloat(formData.get('rating'));
+        const stock = parseInt(formData.get('stock'));
+        const imageFile = document.getElementById('productImage').files[0];
+
+        // Validate name
+        if (name.length < 3 || name.length > 100) {
+            showNotification('Product name must be between 3 and 100 characters.');
+            return;
+        }
+        if (products.some(p => p.name === name && p.sellerId === currentSellerId && !p.deleted && p.id !== currentEditingProductId)) {
+            showNotification('A product with this name already exists.');
+            return;
+        }
+
+        // Validate price
+        if (price < 0 || isNaN(price)) {
+            showNotification('Price must be a positive number.');
+            return;
+        }
+
+        // Validate rating
+        if (rating < 0 || rating > 5 || isNaN(rating)) {
+            showNotification('Rating must be between 0 and 5.');
+            return;
+        }
+
+        // Validate stock
+        if (stock < 0 || isNaN(stock)) {
+            showNotification('Stock cannot be negative.');
+            return;
+        }
+
+        // Validate category
+        if (!categories.some(cat => cat.name === formData.get('category'))) {
+            showNotification('Invalid category selected.');
+            return;
+        }
+
+        // Validate image
+        if (imageFile && imageFile.size > 2 * 1024 * 1024) { // 2MB limit
+            showNotification('Image file size must not exceed 2MB.');
+            return;
+        }
+        if (imageFile && !['image/jpeg', 'image/png', 'image/gif'].includes(imageFile.type)) {
+            showNotification('Only JPEG, PNG, or GIF images are allowed.');
+            return;
+        }
+
+        const productData = {
+            id: formData.get('id') || Date.now(),
+            sellerId: currentSellerId,
+            name: sanitizeInput(name),
+            price,
+            category: formData.get('category'),
+            rating,
+            description: sanitizeInput(formData.get('description').trim()) || '',
+            status: formData.get('status') === 'on',
+            featured: formData.get('featured') === 'on',
+            stock,
+            version: parseInt(formData.get('version') || 0),
+            deleted: false
+        };
+
+        if (imageFile) {
+            const img = new Image();
+            img.src = URL.createObjectURL(imageFile);
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 200; // Resize image
+                canvas.height = 200;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, 200, 200);
+                productData.image = canvas.toDataURL('image/jpeg', 0.7); // Compress to JPEG
+                URL.revokeObjectURL(img.src);
+                saveProductToStorage(productData);
+            };
+            img.onerror = () => {
+                showNotification('Failed to process image.');
+            };
+        } else {
+            const existingProduct = products.find(p => p.id === productData.id && p.sellerId === currentSellerId && !p.deleted);
+            productData.image = existingProduct?.image || '';
+            saveProductToStorage(productData);
+        }
+    } catch (error) {
+        console.error('Error saving product:', error);
+        const message = error.message.includes('Failed to process image') 
+            ? 'Invalid image file. Please upload a valid image.' 
+            : 'Failed to save product. Please try again.';
+        showNotification(message);
+    }
+}
+
+// Save Product to Storage
+function saveProductToStorage(productData) {
+    try {
+        const existingProduct = products.find(p => p.id === productData.id && p.sellerId === currentSellerId && !p.deleted);
+        if (currentEditingProductId && existingProduct && existingProduct.version !== productData.version) {
+            showNotification('Product has been modified by another session. Please refresh and try again.');
+            return;
+        }
+        productData.version = (existingProduct?.version || 0) + 1;
+
+        // Placeholder for server-side integration
+        /*
+        const response = await fetch(`/api/products${currentEditingProductId ? `/${currentEditingProductId}` : ''}`, {
+            method: currentEditingProductId ? 'PUT' : 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+            },
+            body: JSON.stringify(productData)
+        });
+        if (!response.ok) {
+            throw new Error('Failed to save product on server.');
+        }
+        const savedProduct = await response.json();
+        */
+
+        if (currentEditingProductId) {
+            products = products.map(p => (p.id === currentEditingProductId && p.sellerId === currentSellerId) ? productData : p);
+        } else {
+            products.push(productData);
+        }
+        localStorage.setItem('products', JSON.stringify(products));
+        document.getElementById('productModal').classList.add('hidden');
+        document.getElementById('productForm').reset();
+        document.getElementById('productImagePreview').classList.add('hidden');
+        checkStockNotifications();
+        updateAll();
+        renderChat(document.getElementById('chatProductFilter').value);
+        showNotification(currentEditingProductId ? 'Product updated successfully!' : 'Product added successfully!');
+        currentEditingProductId = null;
+    } catch (error) {
+        console.error('Error saving product to storage:', error);
+        showNotification('Failed to save product.');
+    }
+}
+
+// Edit Product
+function editProduct(productId) {
+    try {
+        openProductModal(productId);
+    } catch (error) {
+        console.error('Error editing product:', error);
+        showNotification('Failed to edit product.');
+    }
+}
+
+// Delete Product
+function deleteProduct(productId) {
+    try {
+        const product = products.find(p => p.id === productId && p.sellerId === currentSellerId && !p.deleted);
+        if (!product) {
+            showNotification('You do not have permission to delete this product.');
+            return;
+        }
+        const hasActiveOrders = sellerOrders.some(order => 
+            order.status === 'pending' && 
+            order.items.some(item => item.productId === productId && item.sellerId === currentSellerId)
+        );
+        if (hasActiveOrders) {
+            showNotification('Cannot delete product with pending orders.');
+            return;
+        }
+        currentDeletingProductId = productId;
+        document.getElementById('deleteModal').classList.remove('hidden');
+    } catch (error) {
+        console.error('Error deleting product:', error);
+        showNotification('Failed to initiate product deletion.');
+    }
+}
+
+// Setup Delete Modal
+function setupDeleteModal() {
+    try {
+        const modal = document.getElementById('deleteModal');
+        const closeBtn = document.getElementById('closeDeleteModal');
+        const cancelBtn = document.getElementById('cancelDelete');
+        const confirmBtn = document.getElementById('confirmDelete');
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            currentDeletingProductId = null;
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            currentDeletingProductId = null;
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+                currentDeletingProductId = null;
+            }
+        });
+
+        confirmBtn.addEventListener('click', () => {
+            if (currentDeletingProductId) {
+                // Placeholder for server-side deletion
+                /*
+                const response = await fetch(`/api/products/${currentDeletingProductId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken')}` }
+                });
+                if (!response.ok) {
+                    throw new Error('Failed to delete product on server.');
+                }
+                */
+
+                products = products.map(p => 
+                    p.id === currentDeletingProductId && p.sellerId === currentSellerId 
+                    ? { ...p, deleted: true } 
+                    : p
+                );
+                chats = chats.filter(chat => chat.productId !== currentDeletingProductId);
+                localStorage.setItem('products', JSON.stringify(products));
+                localStorage.setItem('chats', JSON.stringify(chats));
+                updateAll();
+                renderChat(document.getElementById('chatProductFilter').value);
+                showNotification('Product deleted successfully! Contact support to recover.');
+                modal.classList.add('hidden');
+                currentDeletingProductId = null;
+            }
+        });
+    } catch (error) {
+        console.error('Error setting up delete modal:', error);
+        showNotification('Failed to initialize delete modal.');
+    }
+}
+
+// Setup Product Search and Filter
+function setupProductSearchAndFilter() {
+    try {
+        const searchInput = document.getElementById('productSearch');
+        const categoryFilter = document.getElementById('categoryFilter');
+
+        function filterProducts() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const category = categoryFilter.value;
+            const filteredProducts = products.filter(p => 
+                p.sellerId === currentSellerId && 
+                !p.deleted &&
+                p.name.toLowerCase().includes(searchTerm) &&
+                (category === 'all' || p.category === category)
+            );
+            const tableBody = document.getElementById('productsTableBody');
+            if (filteredProducts.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                            No products match your search.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            tableBody.innerHTML = filteredProducts.map(product => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-10 w-10">
+                                <img class="h-10 w-10 rounded-full object-cover" src="${product.image || 'https://via.placeholder.com/40?text=No+Image'}" alt="${sanitizeInput(product.name)}">
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${sanitizeInput(product.name)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900 capitalize">${sanitizeInput(product.category)}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">$${product.price.toFixed(2)}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${product.status ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${product.status ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${product.featured ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}">
+                            ${product.featured ? 'Featured' : 'Not Featured'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${product.stock === 0 ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800'}">
+                            Stock: ${product.stock || 0}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editProduct(${product.id})" class="text-blue-600 hover:text-blue-900 mr-3" aria-label="Edit product ${sanitizeInput(product.name)}">Edit</button>
+                        <button onclick="deleteProduct(${product.id})" class="text-red-600 hover:text-red-900" aria-label="Delete product ${sanitizeInput(product.name)}">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        searchInput.addEventListener('input', filterProducts);
+        categoryFilter.addEventListener('change', filterProducts);
+    } catch (error) {
+        console.error('Error setting up product search and filter:', error);
+        showNotification('Failed to initialize product search.');
+    }
+}
+
+// Setup Profile Form
+function setupProfileForm() {
+    try {
+        const form = document.getElementById('profileForm');
+        const cancelBtn = document.getElementById('cancelProfile');
+        const pictureInput = document.getElementById('profilePicture');
+        const picturePreview = document.getElementById('profilePicturePreview');
+
+        loadProfileForm();
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+            const name = formData.get('name').trim();
+            const password = formData.get('password');
+            const picture = pictureInput.files[0];
+
+            if (name.length < 3) {
+                showNotification('Name must be at least 3 characters.');
+                return;
+            }
+
+            if (picture && picture.size > 2 * 1024 * 1024) {
+                showNotification('Profile picture must not exceed 2MB.');
+                return;
+            }
+
+            const user = users.find(u => u.id === currentSellerId);
+            if (!user) {
+                showNotification('User not found.');
+                return;
+            }
+
+            user.name = sanitizeInput(name);
+            if (password) {
+                user.password = password; // In production, hash the password
+            }
+
+            if (picture) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    user.picture = reader.result;
+                    localStorage.setItem('users', JSON.stringify(users));
+                    document.getElementById('sellerName').textContent = user.name;
+                    showNotification('Profile updated successfully!');
+                };
+                reader.onerror = () => {
+                    showNotification('Failed to update profile picture.');
+                };
+                reader.readAsDataURL(picture);
+            } else {
+                localStorage.setItem('users', JSON.stringify(users));
+                document.getElementById('sellerName').textContent = user.name;
+                showNotification('Profile updated successfully!');
+            }
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            loadProfileForm();
+        });
+
+        pictureInput.addEventListener('change', () => {
+            const file = pictureInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    picturePreview.src = reader.result;
+                    picturePreview.classList.remove('hidden');
+                };
+                reader.onerror = () => {
+                    showNotification('Failed to preview profile picture.');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                picturePreview.classList.add('hidden');
+            }
+        });
+    } catch (error) {
+        console.error('Error setting up profile form:', error);
+        showNotification('Failed to initialize profile form.');
+    }
+}
+
+// Load Profile Form
+function loadProfileForm() {
+    try {
+        const user = users.find(u => u.id === currentSellerId);
+        if (user) {
+            document.getElementById('profileName').value = user.name;
+            const picturePreview = document.getElementById('profilePicturePreview');
+            if (user.picture) {
+                picturePreview.src = user.picture;
+                picturePreview.classList.remove('hidden');
+            } else {
+                picturePreview.classList.add('hidden');
+            }
+        }
+    } catch (error) {
+        console.error('Error loading profile form:', error);
+        showNotification('Failed to load profile.');
+    }
+}
+
+// Setup Chat Section
+function setupChatSection() {
+    try {
+        const sendBtn = document.getElementById('sendChatBtn');
+        const chatInput = document.getElementById('chatInput');
+        const productFilter = document.getElementById('chatProductFilter');
+
+        sendBtn.addEventListener('click', () => {
+            const message = chatInput.value.trim();
+            const productId = productFilter.value === 'all' ? null : parseInt(productFilter.value);
+            if (!message) {
+                showNotification('Please enter a message.');
+                return;
+            }
+            if (productId && !products.find(p => p.id === productId && p.sellerId === currentSellerId && !p.deleted)) {
+                showNotification('Selected product is invalid.');
+                return;
+            }
+            const chat = {
+                id: Date.now(),
+                productId,
+                sellerId: currentSellerId,
+                sender: 'seller',
+                message: sanitizeInput(message),
+                timestamp: new Date().toISOString(),
+                read: true
+            };
+            chats.push(chat);
+            localStorage.setItem('chats', JSON.stringify(chats));
+            renderChat(productFilter.value);
+            chatInput.value = '';
+            showNotification('Message sent!');
+        });
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendBtn.click();
+            }
+        });
+
+        productFilter.addEventListener('change', () => {
+            renderChat(productFilter.value);
+        });
+
+        setupChatProductFilter();
+    } catch (error) {
+        console.error('Error setting up chat section:', error);
+        showNotification('Failed to initialize chat section.');
+    }
+}
+
+// Setup Chat Product Filter
+function setupChatProductFilter() {
+    try {
+        const productFilter = document.getElementById('chatProductFilter');
+        const sellerProducts = products.filter(p => p.sellerId === currentSellerId && !p.deleted);
+        productFilter.innerHTML = `<option value="all">All Products</option>` + 
+            sellerProducts.map(product => `<option value="${product.id}">${sanitizeInput(product.name)}</option>`).join('');
+    } catch (error) {
+        console.error('Error setting up chat product filter:', error);
+        showNotification('Failed to load chat product filter.');
+    }
+}
+
+// Render Chat
+function renderChat(productId) {
+    try {
+        const chatMessages = document.getElementById('chatMessages');
+        const filteredChats = productId === 'all' 
+            ? chats.filter(chat => chat.sellerId === currentSellerId)
+            : chats.filter(chat => chat.sellerId === currentSellerId && chat.productId === parseInt(productId));
+        
+        if (filteredChats.length === 0) {
+            chatMessages.innerHTML = '<p class="text-gray-500 text-center py-4">No messages found.</p>';
+            return;
+        }
+
+        chatMessages.innerHTML = filteredChats.map(chat => {
+            const product = products.find(p => p.id === chat.productId && !p.deleted) || { name: 'Unknown Product' };
+            return `
+                <div class="chat-message ${chat.sender === 'seller' ? 'user' : 'other'}">
+                    <p class="text-sm font-medium">${sanitizeInput(product.name)}</p>
+                    <p class="text-xs text-gray-500">${new Date(chat.timestamp).toLocaleString()}</p>
+                    <p class="text-sm">${sanitizeInput(chat.message)}</p>
+                </div>
+            `;
+        }).join('');
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    } catch (error) {
+        console.error('Error rendering chat:', error);
+        showNotification('Failed to load chat messages.');
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArcDigital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* Existing styles */
+        .cart-item {
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+        .cart-item:hover {
+            background-color: #f9fafb;
+            transform: translateY(-2px);
+        }
+        .notification {
+            animation: fadeInOut 3s ease-in-out;
+        }
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; transform: translateY(10px); }
+            10%, 90% { opacity: 1; transform: translateY(0); }
+        }
+        .payment-logo {
+            width: 80px;
+            height: auto;
+        }
+        .receipt-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .modal-content {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .chat-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .chat-message {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        .chat-message.user {
+            background-color: #e0f2fe;
+            margin-left: 20%;
+        }
+        .chat-message.other {
+            background-color: #f3f4f6;
+            margin-right: 20%;
+        }
+        /* Carousel styles */
+        .carousel-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .carousel {
+            display: flex;
+            width: 100%;
+            overflow: hidden;
+        }
+        .carousel-item {
+            flex: 0 0 100%;
+            min-width: 100%;
+            transition: transform 0.5s ease-in-out;
+        }
+        .carousel-item img {
+            width: 100%;
+            height: 50vw;
+            max-height: 500px;
+            min-height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        @media (max-width: 768px) {
+            .carousel-item img {
+                height: 60vw;
+                min-height: 150px;
+            }
+        }
+        @media (max-width: 640px) {
+            .carousel-item img {
+                height: 80vw;
+                min-height: 120px;
+            }
+        }
+        .carousel-indicator {
+            width: 10px;
+            height: 10px;
+            background-color: #d1d5db;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .carousel-indicator.active {
+            background-color: #2563eb;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-2xl font-bold text-gray-800">ArcDigital</h1>
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Search products..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Search products">
+                        <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <select id="categoryFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Filter by category">
+                        <option value="all">All Categories</option>
+                        <!-- Options will be populated dynamically -->
+                    </select>
+                    <button id="cartBtn" class="relative text-gray-600 hover:text-gray-800" aria-label="View cart">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </button>
+                    <div id="authLinks" class="flex items-center space-x-4">
+                        <button id="loginBtn" class="text-gray-600 hover:text-gray-800" aria-label="Login">Login</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- 2D Carousel -->
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Featured Products</h2>
+            <div class="carousel-container">
+                <div id="carousel" class="flex transition-transform duration-500 ease-in-out" role="region" aria-label="Featured products carousel">
+                    <!-- Carousel items will be populated by JavaScript -->
+                </div>
+                <button id="prevCarousel" class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-gray-800 bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75 transition-all" aria-label="Previous carousel item">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <button id="nextCarousel" class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-gray-800 bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75 transition-all" aria-label="Next carousel item">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
+                <div id="carouselIndicators" class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+                    <!-- Indicators will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div id="productsList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+        </div>
+    </main>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto modal-content">
+            <div class="p-6 border-b flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50">
+                <h2 class="text-2xl font-bold text-gray-800">Your Shopping Cart</h2>
+                <button id="closeCartModal" class="text-gray-600 hover:text-gray-800" aria-label="Close cart modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="cartItems" class="p-6 space-y-4"></div>
+            <div class="p-6 border-t bg-gray-50">
+                <div class="flex items-center justify-between mb-4">
+                    <label for="currencySelect" class="text-gray-600">Currency:</label>
+                    <select id="currencySelect" class="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="USD">USD ($)</option>
+                        <option value="LRD">LRD (L$)</option>
+                    </select>
+                </div>
+                <div class="flex justify-between text-lg font-semibold text-gray-800">
+                    <span>Total:</span>
+                    <span id="cartTotal">$0.00</span>
+                </div>
+                <div class="mt-6 flex justify-end space-x-4">
+                    <button id="clearCartBtn" class="px-6 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600">Clear Cart</button>
+                    <button id="checkoutBtn" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Proceed to Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-2xl w-full modal-content">
+            <div class="p-6 border-b flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50">
+                <h2 class="text-2xl font-bold text-gray-800">Payment Options</h2>
+                <button id="closePaymentModal" class="text-gray-600 hover:text-gray-800" aria-label="Close payment modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="flex justify-around mb-6">
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="radio" name="paymentMethod" value="lonestar" class="form-radio text-blue-600" checked>
+                        <img src="Lonestar.jpeg" alt="Lonestar Cell Mobile Money" class="payment-logo">
+                    </label>
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="radio" name="paymentMethod" value="orange" class="form-radio text-blue-600">
+                        <img src="orange.jpeg" alt="Orange Money" class="payment-logo">
+                    </label>
+                </div>
+                <div id="paymentForm" class="space-y-4">
+                    <div>
+                        <label for="mobileNumber" class="block text-sm font-medium text-gray-700">Mobile Money Number</label>
+                        <input type="text" id="mobileNumber" placeholder="Enter mobile number (e.g., +231771234567/+231888133667)" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <p id="mobileNumberError" class="text-sm text-red-600 hidden">Invalid mobile number format</p>
+                    </div>
+                    <div>
+                        <label for="pin" class="block text-sm font-medium text-gray-700">PIN</label>
+                        <input type="password" id="pin" placeholder="Enter PIN" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <p id="pinError" class="text-sm text-red-600 hidden">PIN is required</p>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end">
+                    <button id="confirmPaymentBtn" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">Confirm Payment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="receipt-container p-6 modal-content">
+            <div class="flex items-center justify-between mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-t-lg">
+                <h2 class="text-2xl font-bold text-gray-800">Order Receipt</h2>
+                <button id="closeReceiptModal" class="text-gray-600 hover:text-gray-800" aria-label="Close receipt modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="receiptContent" class="space-y-4"></div>
+            <div class="mt-6 flex justify-end">
+                <button id="downloadReceiptBtn" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Download Receipt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delivery Tracking Modal -->
+    <div id="trackingModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-2xl w-full modal-content">
+            <div class="p-6 border-b flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50">
+                <h2 class="text-2xl font-bold text-gray-800">Track Your Order</h2>
+                <button id="closeTrackingModal" class="text-gray-600 hover:text-gray-800" aria-label="Close tracking modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div id="trackingContent" class="space-y-4">
+                    <div>
+                        <label for="orderId" class="block text-sm font-medium text-gray-700">Order ID</label>
+                        <input type="text" id="orderId" placeholder="Enter Order ID" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <button id="trackOrderBtn" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Track Order</button>
+                    <div id="trackingResult" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chatModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto modal-content">
+            <div class="p-6 border-b flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50">
+                <h2 class="text-2xl font-bold text-gray-800">Product Chat</h2>
+                <button id="closeChatModal" class="text-gray-600 hover:text-gray-800" aria-label="Close chat modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <div id="chatMessages" class="chat-container mb-4"></div>
+                <div class="flex space-x-2">
+                    <input type="text" id="chatInput" placeholder="Type your message..." class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button id="sendChatBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let currency = localStorage.getItem('currency') || 'USD';
+        let exchangeRate = parseFloat(localStorage.getItem('exchangeRate')) || 195;
+        let chats = JSON.parse(localStorage.getItem('chats')) || [];
+        let categories = JSON.parse(localStorage.getItem('categories')) || [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                updateAuthLinks();
+                updateCartCount();
+                updateCategoryFilter();
+                renderProducts();
+                setupCartModal();
+                setupSearchAndFilter();
+                setupAuthLinks();
+                setupCurrencySelector();
+                setupPaymentFormValidation();
+                setupCarousel();
+                setupTrackingModal();
+                setupChatModal();
+                document.getElementById('currencySelect').value = currency;
+
+                // Listen for storage changes to update categories in real-time
+                window.addEventListener('storage', (e) => {
+                    if (e.key === 'categories') {
+                        categories = JSON.parse(e.newValue) || [];
+                        updateCategoryFilter();
+                        filterProducts();
+                    }
+                });
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showNotification('An error occurred. Please try again.');
+            }
+        });
+
+        // Update Category Filter
+        function updateCategoryFilter() {
+            try {
+                const categoryFilter = document.getElementById('categoryFilter');
+                if (!categoryFilter) throw new Error('Category filter element not found');
+                
+                categoryFilter.innerHTML = '<option value="all">All Categories</option>' +
+                    categories.map(category => 
+                        `<option value="${category.name}">${category.name.charAt(0).toUpperCase() + category.name.slice(1)}</option>`
+                    ).join('');
+            } catch (error) {
+                console.error('Error updating category filter:', error);
+                showNotification('Failed to load categories.');
+            }
+        }
+
+        // 2D Carousel Setup
+        function setupCarousel() {
+            try {
+                const carousel = document.getElementById('carousel');
+                const prevBtn = document.getElementById('prevCarousel');
+                const nextBtn = document.getElementById('nextCarousel');
+                const indicatorsContainer = document.getElementById('carouselIndicators');
+                let currentIndex = 0;
+                let autoSlideInterval;
+
+                // Filter featured products (active and with stock > 0)
+                const featuredProducts = products.filter(p => p.featured && p.status !== false && (p.stock > 0 || p.stock === undefined));
+
+                if (featuredProducts.length === 0) {
+                    carousel.innerHTML = '<p class="text-gray-500 text-center py-4">No featured products available</p>';
+                    prevBtn.style.display = 'none';
+                    nextBtn.style.display = 'none';
+                    indicatorsContainer.style.display = 'none';
+                    return;
+                }
+
+                // Preload images for performance
+                featuredProducts.forEach(product => {
+                    const img = new Image();
+                    img.src = product.image || 'https://via.placeholder.com/600x400?text=No+Image';
+                });
+
+                // Populate carousel items with stock information
+                carousel.innerHTML = featuredProducts.map(product => `
+                    <div class="carousel-item relative">
+                        <img src="${product.image || 'https://via.placeholder.com/600x400?text=No+Image'}" alt="${product.name}" class="w-full">
+                        <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white text-center py-2">
+                            ${product.name} - ${currency === 'USD' ? '$' : 'L$'}${convertPrice(product.price).toFixed(2)}
+                            <span class="block text-sm">Stock: ${product.stock !== undefined ? product.stock : 'N/A'}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Populate indicators
+                indicatorsContainer.innerHTML = featuredProducts.map((_, index) => `
+                    <div class="carousel-indicator ${index === 0 ? 'active' : ''}" data-index="${index}"></div>
+                `).join('');
+
+                // Update carousel position
+                function updateCarousel() {
+                    carousel.style.transform = `translateX(-${currentIndex * 100}%)`;
+                    document.querySelectorAll('.carousel-indicator').forEach((indicator, index) => {
+                        indicator.classList.toggle('active', index === currentIndex);
+                    });
+                }
+
+                // Auto-slide every 5 seconds
+                function startAutoSlide() {
+                    autoSlideInterval = setInterval(() => {
+                        currentIndex = (currentIndex + 1) % featuredProducts.length;
+                        updateCarousel();
+                    }, 5000);
+                }
+
+                // Stop auto-slide on user interaction
+                function stopAutoSlide() {
+                    clearInterval(autoSlideInterval);
+                }
+
+                // Navigation events
+                prevBtn.addEventListener('click', () => {
+                    stopAutoSlide();
+                    currentIndex = (currentIndex - 1 + featuredProducts.length) % featuredProducts.length;
+                    updateCarousel();
+                    startAutoSlide();
+                });
+
+                nextBtn.addEventListener('click', () => {
+                    stopAutoSlide();
+                    currentIndex = (currentIndex + 1) % featuredProducts.length;
+                    updateCarousel();
+                    startAutoSlide();
+                });
+
+                // Indicator click events
+                indicatorsContainer.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('carousel-indicator')) {
+                        stopAutoSlide();
+                        currentIndex = parseInt(e.target.dataset.index);
+                        updateCarousel();
+                        startAutoSlide();
+                    }
+                });
+
+                // Pause auto-slide on hover
+                carousel.addEventListener('mouseenter', stopAutoSlide);
+                carousel.addEventListener('mouseleave', startAutoSlide);
+
+                // Touch/swipe support
+                let touchStartX = 0;
+                carousel.addEventListener('touchstart', (e) => {
+                    touchStartX = e.touches[0].clientX;
+                });
+                carousel.addEventListener('touchend', (e) => {
+                    const touchEndX = e.changedTouches[0].clientX;
+                    if (touchEndX < touchStartX - 50) {
+                        stopAutoSlide();
+                        currentIndex = (currentIndex + 1) % featuredProducts.length;
+                        updateCarousel();
+                        startAutoSlide();
+                    } else if (touchEndX > touchStartX + 50) {
+                        stopAutoSlide();
+                        currentIndex = (currentIndex - 1 + featuredProducts.length) % featuredProducts.length;
+                        updateCarousel();
+                        startAutoSlide();
+                    }
+                });
+
+                // Start auto-slide
+                startAutoSlide();
+
+                // Handle window resize
+                window.addEventListener('resize', () => {
+                    updateCarousel();
+                });
+            } catch (error) {
+                console.error('Error setting up carousel:', error);
+                showNotification('Failed to load carousel.');
+            }
+        }
+
+        // Delivery Tracking Setup
+        function setupTrackingModal() {
+            try {
+                const trackingModal = document.getElementById('trackingModal');
+                const closeTrackingModal = document.getElementById('closeTrackingModal');
+                const trackOrderBtn = document.getElementById('trackOrderBtn');
+
+                // Add event listeners to track buttons in product cards
+                document.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('track-order-btn')) {
+                        trackingModal.classList.remove('hidden');
+                    }
+                });
+
+                closeTrackingModal.addEventListener('click', () => {
+                    trackingModal.classList.add('hidden');
+                });
+
+                trackOrderBtn.addEventListener('click', () => {
+                    const orderId = document.getElementById('orderId').value;
+                    const orders = JSON.parse(localStorage.getItem('sellerOrders')) || [];
+                    const order = orders.find(o => o.id == orderId);
+                    const trackingResult = document.getElementById('trackingResult');
+                    if (order) {
+                        trackingResult.innerHTML = `
+                            <p><strong>Order ID:</strong> ${order.id}</p>
+                            <p><strong>Status:</strong> ${order.status}</p>
+                            <p><strong>Estimated Delivery:</strong> ${new Date(new Date(order.date).getTime() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString()}</p>
+                        `;
+                    } else {
+                        trackingResult.innerHTML = '<p class="text-red-600">Order not found</p>';
+                    }
+                });
+            } catch (error) {
+                console.error('Error setting up tracking modal:', error);
+                showNotification('Failed to set up tracking modal.');
+            }
+        }
+
+        // Chat Setup
+        function setupChatModal() {
+            try {
+                const chatModal = document.getElementById('chatModal');
+                const closeChatModal = document.getElementById('closeChatModal');
+                const sendChatBtn = document.getElementById('sendChatBtn');
+                const chatInput = document.getElementById('chatInput');
+
+                // Add event listeners to chat buttons in product cards
+                document.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('chat-btn')) {
+                        const productId = e.target.dataset.productId;
+                        renderChat(productId);
+                        chatModal.classList.remove('hidden');
+                        chatModal.dataset.productId = productId;
+                    }
+                });
+
+                closeChatModal.addEventListener('click', () => {
+                    chatModal.classList.add('hidden');
+                });
+
+                sendChatBtn.addEventListener('click', () => {
+                    const message = chatInput.value.trim();
+                    const productId = chatModal.dataset.productId;
+                    const userEmail = localStorage.getItem('userEmail');
+                    const user = users.find(u => u.email === userEmail);
+
+                    if (!message) {
+                        showNotification('Message cannot be empty.');
+                        return;
+                    }
+                    if (!productId) {
+                        showNotification('No product selected for chat.');
+                        return;
+                    }
+                    if (!userEmail || !user) {
+                        showNotification('Please log in to send a message.');
+                        return;
+                    }
+
+                    chats.push({
+                        id: Date.now(),
+                        productId: parseInt(productId),
+                        sellerId: products.find(p => p.id === parseInt(productId))?.sellerId,
+                        sender: 'customer',
+                        senderName: user.name || 'Customer',
+                        message,
+                        timestamp: new Date().toISOString(),
+                        read: false
+                    });
+                    localStorage.setItem('chats', JSON.stringify(chats));
+                    chatInput.value = '';
+                    renderChat(productId);
+                    showNotification('Message sent.');
+                });
+
+                chatInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        sendChatBtn.click();
+                    }
+                });
+            } catch (error) {
+                console.error('Error setting up chat modal:', error);
+                showNotification('Failed to initialize chat modal.');
+            }
+        }
+
+        function renderChat(productId) {
+            try {
+                const chatMessages = document.getElementById('chatMessages');
+                const productChats = chats.filter(c => c.productId == productId);
+                const product = products.find(p => p.id == productId);
+                chatMessages.innerHTML = productChats.length === 0
+                    ? `<p class="text-gray-500 text-center py-4">No chats for ${product ? product.name : 'this product'}</p>`
+                    : productChats.map(chat => `
+                        <div class="chat-message ${chat.sender === 'customer' ? 'user' : 'other'}">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold">${chat.sender === 'customer' ? 'You' : chat.senderName}</span>
+                                <span class="text-xs text-gray-500">${new Date(chat.timestamp).toLocaleString()}</span>
+                            </div>
+                            <p class="text-sm">${chat.message}</p>
+                        </div>
+                    `).join('');
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            } catch (error) {
+                console.error('Error rendering chat:', error);
+                showNotification('Failed to load chats.');
+            }
+        }
+
+        // Render Products
+        function renderProducts() {
+            try {
+                const productsList = document.getElementById('productsList');
+                const filteredProducts = products.filter(p => p.status !== false);
+
+                if (filteredProducts.length === 0) {
+                    productsList.innerHTML = '<p class="col-span-full text-center text-gray-500">No products available</p>';
+                    return;
+                }
+
+                productsList.innerHTML = filteredProducts.map(product => `
+                    <div class="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition-shadow">
+                        <img src="${product.image || 'https://via.placeholder.com/600x400?text=No+Image'}" alt="${product.name}" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold text-gray-800">${product.name}</h3>
+                            <p class="text-sm text-gray-500 capitalize">${product.category}</p>
+                            <p class="text-lg font-bold text-gray-900">${currency === 'USD' ? '$' : 'L$'}${convertPrice(product.price).toFixed(2)}</p>
+                            <p class="text-sm text-gray-500">Rating: ${product.rating}/5</p>
+                            <p class="text-sm text-gray-500">Stock: ${product.stock !== undefined ? product.stock : 'N/A'}</p>
+                            <div class="mt-4 flex space-x-2">
+                                <button onclick="addToCart(${product.id})" class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition ${product.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}" ${product.stock === 0 ? 'disabled' : ''}>Add to Cart</button>
+                                <button class="chat-btn flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition" data-product-id="${product.id}">Chat</button>
+                            </div>
+                            <button class="track-order-btn mt-2 w-full bg-gray-600 text-white py-2 rounded-lg hover:bg-gray-700 transition">Track Order</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error rendering products:', error);
+                showNotification('Failed to load products.');
+            }
+        }
+
+        // Setup Currency Selector
+        function setupCurrencySelector() {
+            try {
+                const currencySelect = document.getElementById('currencySelect');
+                currencySelect.addEventListener('change', (e) => {
+                    currency = e.target.value;
+                    localStorage.setItem('currency', currency);
+                    renderCart();
+                    renderProducts();
+                    setupCarousel();
+                });
+            } catch (error) {
+                console.error('Error setting up currency selector:', error);
+                showNotification('Failed to update currency display.');
+            }
+        }
+
+        // Update Authentication Links
+        function updateAuthLinks() {
+            try {
+                const authLinks = document.getElementById('authLinks');
+                const isLoggedIn = JSON.parse(localStorage.getItem('isLoggedIn')) || false;
+                const userRole = localStorage.getItem('userRole');
+                const userEmail = localStorage.getItem('userEmail');
+                const user = users.find(u => u.email === userEmail);
+
+                if (!isLoggedIn || !user) {
+                    authLinks.innerHTML = `
+                        <button id="loginBtn" class="text-gray-600 hover:text-gray-800" aria-label="Login">Login</button>
+                    `;
+                } else if (userRole === 'seller' && user.status === 'approved') {
+                    authLinks.innerHTML = `
+                        <a href="seller.html" class="text-gray-600 hover:text-gray-800" aria-label="Seller Dashboard">Seller Dashboard</a>
+                        <button id="logoutBtn" class="text-gray-600 hover:text-gray-800" aria-label="Logout">Logout</button>
+                    `;
+                } else if (userRole === 'admin') {
+                    authLinks.innerHTML = `
+                        <a href="admin.html" class="text-gray-600 hover:text-gray-800" aria-label="Admin Dashboard">Admin Dashboard</a>
+                        <button id="logoutBtn" class="text-gray-600 hover:text-gray-800" aria-label="Logout">Logout</button>
+                    `;
+                } else {
+                    authLinks.innerHTML = `
+                        <button id="logoutBtn" class="text-gray-600 hover:text-gray-800" aria-label="Logout">Logout</button>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error updating auth links:', error);
+                showNotification('Failed to update authentication links.');
+            }
+        }
+
+        // Setup Authentication Links
+        function setupAuthLinks() {
+            try {
+                const authLinks = document.getElementById('authLinks');
+                authLinks.addEventListener('click', (e) => {
+                    if (e.target.id === 'loginBtn') {
+                        window.location.href = 'login.html';
+                    } else if (e.target.id === 'logoutBtn') {
+                        localStorage.setItem('isLoggedIn', 'false');
+                        localStorage.removeItem('userRole');
+                        localStorage.removeItem('userEmail');
+                        updateAuthLinks();
+                        showNotification('Logged out successfully');
+                    }
+                });
+            } catch (error) {
+                console.error('Error setting up auth links:', error);
+                showNotification('Failed to initialize authentication links.');
+            }
+        }
+
+        // Setup Payment Form Validation
+        function setupPaymentFormValidation() {
+            try {
+                const mobileNumberInput = document.getElementById('mobileNumber');
+                const pinInput = document.getElementById('pin');
+                const confirmPaymentBtn = document.getElementById('confirmPaymentBtn');
+                const mobileNumberError = document.getElementById('mobileNumberError');
+                const pinError = document.getElementById('pinError');
+
+                function validateInputs() {
+                    const mobileNumber = mobileNumberInput.value.trim();
+                    const pin = pinInput.value.trim();
+                    const mobileRegex = /^(?:\+231)?[7-8][0-9]{7,9}$/;
+                    const isMobileValid = mobileRegex.test(mobileNumber);
+                    const isPinValid = pin.length >= 4;
+
+                    mobileNumberError.classList.toggle('hidden', isMobileValid);
+                    pinError.classList.toggle('hidden', pin.length > 0);
+                    confirmPaymentBtn.disabled = !(isMobileValid && isPinValid);
+                }
+
+                mobileNumberInput.addEventListener('input', validateInputs);
+                pinInput.addEventListener('input', validateInputs);
+            } catch (error) {
+                console.error('Error setting up payment form validation:', error);
+                showNotification('Failed to initialize payment form.');
+            }
+        }
+
+        // Setup Cart Modal
+        function setupCartModal() {
+            try {
+                const cartModal = document.getElementById('cartModal');
+                const closeCartModal = document.getElementById('closeCartModal');
+                const cartBtn = document.getElementById('cartBtn');
+                const clearCartBtn = document.getElementById('clearCartBtn');
+                const checkoutBtn = document.getElementById('checkoutBtn');
+                const paymentModal = document.getElementById('paymentModal');
+                const closePaymentModal = document.getElementById('closePaymentModal');
+                const confirmPaymentBtn = document.getElementById('confirmPaymentBtn');
+                const receiptModal = document.getElementById('receiptModal');
+                const closeReceiptModal = document.getElementById('closeReceiptModal');
+                const downloadReceiptBtn = document.getElementById('downloadReceiptBtn');
+
+                if (!cartModal || !closeCartModal || !cartBtn || !clearCartBtn || !checkoutBtn || !paymentModal || !closePaymentModal || !confirmPaymentBtn || !receiptModal || !closeReceiptModal || !downloadReceiptBtn) {
+                    throw new Error('Modal elements not found');
+                }
+
+                cartBtn.addEventListener('click', () => {
+                    renderCart();
+                    cartModal.classList.remove('hidden');
+                });
+                closeCartModal.addEventListener('click', () => {
+                    cartModal.classList.add('hidden');
+                });
+                clearCartBtn.addEventListener('click', () => {
+                    cart = [];
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    renderCart();
+                    updateCartCount();
+                    showNotification('Cart cleared');
+                });
+                checkoutBtn.addEventListener('click', () => {
+                    handleCheckout();
+                });
+                closePaymentModal.addEventListener('click', () => {
+                    paymentModal.classList.add('hidden');
+                });
+                confirmPaymentBtn.addEventListener('click', handlePayment);
+                closeReceiptModal.addEventListener('click', () => {
+                    receiptModal.classList.add('hidden');
+                });
+                downloadReceiptBtn.addEventListener('click', downloadReceipt);
+            } catch (error) {
+                console.error('Error setting up cart modal:', error);
+                showNotification('Failed to initialize cart modal.');
+            }
+        }
+
+        // Setup Search and Filter
+        function setupSearchAndFilter() {
+            try {
+                let searchTimeout;
+                document.getElementById('searchInput').addEventListener('input', () => {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => filterProducts(), 300);
+                });
+
+                document.getElementById('categoryFilter').addEventListener('change', () => {
+                    filterProducts();
+                });
+            } catch (error) {
+                console.error('Error setting up search and filter:', error);
+                showNotification('Failed to initialize search and filter.');
+            }
+        }
+
+        // Convert Price
+        function convertPrice(price) {
+            try {
+                return currency === 'USD' ? price : price * exchangeRate;
+            } catch (error) {
+                console.error('Error converting price:', error);
+                showNotification('Failed to convert price.');
+                return price;
+            }
+        }
+
+        // Add to Cart
+        function addToCart(productId) {
+            try {
+                const product = products.find(p => p.id === productId);
+                if (!product) {
+                    showNotification('Product not found');
+                    return;
+                }
+                if (product.stock !== undefined && product.stock <= 0) {
+                    showNotification(`${product.name} is out of stock`);
+                    return;
+                }
+
+                const cartItem = cart.find(item => item.id === productId);
+                if (cartItem) {
+                    if (product.stock !== undefined && cartItem.quantity >= product.stock) {
+                        showNotification(`Cannot add more ${product.name}. Only ${product.stock} in stock.`);
+                        return;
+                    }
+                    cartItem.quantity += 1;
+                } else {
+                    cart.push({ id: productId, name: product.name, price: product.price, quantity: 1, sellerId: product.sellerId });
+                }
+
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartCount();
+                showNotification(`${product.name} added to cart`);
+            } catch (error) {
+                console.error('Error adding to cart:', error);
+                showNotification('Failed to add product to cart.');
+            }
+        }
+
+        // Update Cart Count
+        function updateCartCount() {
+            try {
+                const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+                document.getElementById('cartCount').textContent = cartCount;
+            } catch (error) {
+                console.error('Error updating cart count:', error);
+                showNotification('Failed to update cart count.');
+            }
+        }
+
+        // Render Cart
+        function renderCart() {
+            try {
+                const cartItems = document.getElementById('cartItems');
+                const cartTotal = document.getElementById('cartTotal');
+
+                if (cart.length === 0) {
+                    cartItems.innerHTML = '<p class="text-center text-gray-500">Your cart is empty</p>';
+                    cartTotal.textContent = `${currency === 'USD' ? '$' : 'L$'}0.00`;
+                    return;
+                }
+
+                cartItems.innerHTML = cart.map(item => {
+                    const product = products.find(p => p.id === item.id);
+                    if (!product) return '';
+                    return `
+                        <div class="cart-item flex items-center justify-between border-b py-4 px-4 bg-white rounded-lg shadow-sm">
+                            <div class="flex items-center">
+                                <img src="${product.image || 'https://via.placeholder.com/600x400?text=No+Image'}" alt="${item.name}" class="w-20 h-20 object-cover rounded">
+                                <div class="ml-4">
+                                    <h3 class="text-md font-medium text-gray-800">${item.name}</h3>
+                                    <p class="text-sm text-gray-500">${currency === 'USD' ? '$' : 'L$'}${convertPrice(item.price).toFixed(2)}</p>
+                                    <p class="text-sm text-gray-500">Stock: ${product.stock !== undefined ? product.stock : 'N/A'}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <input type="number" value="${item.quantity}" min="1" max="${product.stock !== undefined ? product.stock : ''}" class="w-16 px-2 py-1 border rounded-lg update-quantity" data-id="${item.id}">
+                                <button class="text-red-600 hover:text-red-800 remove-item" data-id="${item.id}">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).filter(item => item).join('');
+
+                const total = cart.reduce((sum, item) => {
+                    const product = products.find(p => p.id === item.id);
+                    return product ? sum + item.price * item.quantity : sum;
+                }, 0);
+                cartTotal.textContent = `${currency === 'USD' ? '$' : 'L$'}${convertPrice(total).toFixed(2)}`;
+
+                document.querySelectorAll('.update-quantity').forEach(input => {
+                    input.addEventListener('change', (e) => {
+                        const id = parseInt(e.target.dataset.id);
+                        const quantity = parseInt(e.target.value);
+                        const product = products.find(p => p.id === id);
+                        if (!product) return;
+
+                        if (quantity < 1) {
+                            cart = cart.filter(item => item.id !== id);
+                        } else if (product.stock !== undefined && quantity > product.stock) {
+                            showNotification(`Cannot set quantity to ${quantity}. Only ${product.stock} in stock.`);
+                            e.target.value = product.stock;
+                            return;
+                        } else {
+                            const cartItem = cart.find(item => item.id === id);
+                            if (cartItem) cartItem.quantity = quantity;
+                        }
+                        localStorage.setItem('cart', JSON.stringify(cart));
+                        renderCart();
+                        updateCartCount();
+                    });
+                });
+
+                document.querySelectorAll('.remove-item').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = parseInt(e.target.closest('button').dataset.id);
+                        cart = cart.filter(item => item.id !== id);
+                        localStorage.setItem('cart', JSON.stringify(cart));
+                        renderCart();
+                        updateCartCount();
+                    });
+                });
+            } catch (error) {
+                console.error('Error rendering cart:', error);
+                showNotification('Failed to render cart.');
+            }
+        }
+
+        // Handle Checkout
+        function handleCheckout() {
+            try {
+                if (cart.length === 0) {
+                    showNotification('Your cart is empty');
+                    return;
+                }
+
+                // Check stock for all items in cart
+                for (const item of cart) {
+                    const product = products.find(p => p.id === item.id);
+                    if (product && product.stock !== undefined && item.quantity > product.stock) {
+                        showNotification(`Cannot checkout. Only ${product.stock} of ${item.name} in stock.`);
+                        return;
+                    }
+                }
+
+                const isLoggedIn = JSON.parse(localStorage.getItem('isLoggedIn')) || false;
+                if (!isLoggedIn) {
+                    showNotification('Please log in to checkout');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                document.getElementById('cartModal').classList.add('hidden');
+                document.getElementById('paymentModal').classList.remove('hidden');
+                document.getElementById('mobileNumber').value = '';
+                document.getElementById('pin').value = '';
+                document.getElementById('confirmPaymentBtn').disabled = true;
+            } catch (error) {
+                console.error('Error handling checkout:', error);
+                showNotification('Failed to proceed to checkout.');
+            }
+        }
+
+        // Handle Payment
+        function handlePayment() {
+            try {
+                const mobileNumber = document.getElementById('mobileNumber').value.trim();
+                const pin = document.getElementById('pin').value.trim();
+                const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value;
+
+                if (!mobileNumber || !pin) {
+                    showNotification('Please enter mobile number and PIN');
+                    return;
+                }
+
+                if (!paymentMethod) {
+                    showNotification('Please select a payment method');
+                    return;
+                }
+
+                const mobileRegex = /^(?:\+231)?[7-8][0-9]{7,9}$/;
+                if (!mobileRegex.test(mobileNumber)) {
+                    showNotification('Please enter a valid Liberian mobile number (e.g., +231771234567 or 0771234567)');
+                    return;
+                }
+
+                const confirmPaymentBtn = document.getElementById('confirmPaymentBtn');
+                confirmPaymentBtn.disabled = true;
+                confirmPaymentBtn.textContent = 'Processing...';
+
+                setTimeout(() => {
+                    const userEmail = localStorage.getItem('userEmail');
+                    const user = users.find(u => u.email === userEmail);
+                    if (!user) {
+                        showNotification('User not found. Please log in again.');
+                        confirmPaymentBtn.textContent = 'Confirm Payment';
+                        confirmPaymentBtn.disabled = false;
+                        return;
+                    }
+
+                    // Update stock for purchased items
+                    cart.forEach(item => {
+                        const productIndex = products.findIndex(p => p.id === item.id);
+                        if (productIndex !== -1 && products[productIndex].stock !== undefined) {
+                            products[productIndex].stock = Math.max(0, products[productIndex].stock - item.quantity);
+                        }
+                    });
+                    localStorage.setItem('products', JSON.stringify(products));
+
+                    const sellerOrders = JSON.parse(localStorage.getItem('sellerOrders')) || [];
+                    const order = {
+                        id: Math.max(0, ...sellerOrders.map(o => o.id)) + 1,
+                        customerName: user.name,
+                        customerEmail: user.email,
+                        date: new Date().toISOString(),
+                        total: cart.reduce((sum, item) => {
+                            const product = products.find(p => p.id === item.id);
+                            return product ? sum + item.price * item.quantity : sum;
+                        }, 0),
+                        currency: currency,
+                        paymentMethod: paymentMethod,
+                        mobileNumber: mobileNumber,
+                        status: 'pending',
+                        items: cart.map(item => ({
+                            id: item.id,
+                            name: item.name,
+                            price: item.price,
+                            quantity: item.quantity,
+                            sellerId: products.find(p => p.id === item.id)?.sellerId
+                        }))
+                    };
+
+                    sellerOrders.push(order);
+                    localStorage.setItem('sellerOrders', JSON.stringify(sellerOrders));
+
+                    showReceipt(order);
+
+                    cart = [];
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    document.getElementById('paymentModal').classList.add('hidden');
+                    updateCartCount();
+                    renderProducts();
+                    setupCarousel();
+                    showNotification('Payment successful! Order placed.');
+
+                    confirmPaymentBtn.textContent = 'Confirm Payment';
+                    confirmPaymentBtn.disabled = false;
+                }, 1000);
+            } catch (error) {
+                console.error('Error handling payment:', error);
+                showNotification('Failed to process payment.');
+                document.getElementById('confirmPaymentBtn').textContent = 'Confirm Payment';
+                document.getElementById('confirmPaymentBtn').disabled = false;
+            }
+        }
+
+        // Show Receipt
+        function showReceipt(order) {
+            try {
+                const receiptContent = document.getElementById('receiptContent');
+                const date = new Date(order.date).toLocaleString();
+                receiptContent.innerHTML = `
+                    <div class="text-center mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">ArcDigital</h3>
+                        <p class="text-sm text-gray-500">Order #${order.id}</p>
+                        <p class="text-sm text-gray-500">Date: ${date}</p>
+                    </div>
+                    <div class="border-t pt-4">
+                        <h4 class="text-lg font-semibold text-gray-800">Customer Details</h4>
+                        <p class="text-sm text-gray-600">Name: ${order.customerName}</p>
+                        <p class="text-sm text-gray-600">Email: ${order.customerEmail}</p>
+                        <p class="text-sm text-gray-600">Payment Method: ${order.paymentMethod === 'lonestar' ? 'Lonestar Cell Mobile Money' : 'Orange Money'}</p>
+                        <p class="text-sm text-gray-600">Mobile Number: ${order.mobileNumber}</p>
+                    </div>
+                    <div class="border-t pt-4 mt-4">
+                        <h4 class="text-lg font-semibold text-gray-800">Order Summary</h4>
+                        ${order.items.map(item => `
+                            <div class="flex justify-between text-sm text-gray-600">
+                                <span>${item.name} x${item.quantity}</span>
+                                <span>${order.currency === 'USD' ? '$' : 'L$'}${convertPrice(item.price * item.quantity).toFixed(2)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="border-t pt-4 mt-4">
+                        <div class="flex justify-between text-lg font-semibold text-gray-800">
+                            <span>Total:</span>
+                            <span>${order.currency === 'USD' ? '$' : 'L$'}${convertPrice(order.total).toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center text-sm text-gray-500">
+                        <p>Thank you for shopping with ArcDigital!</p>
+                        <p>Contact us at support@arcdigital.com for any inquiries.</p>
+                    </div>
+                `;
+                document.getElementById('receiptModal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error showing receipt:', error);
+                showNotification('Failed to display receipt.');
+            }
+        }
+
+        // Download Receipt
+        function downloadReceipt() {
+            try {
+                const receiptContent = document.getElementById('receiptContent').innerHTML;
+                const blob = new Blob([`
+                    <html>
+                        <head>
+                            <style>
+                                body { font-family: Arial, sans-serif; padding: 20px; }
+                                .receipt { max-width: 600px; margin: 0 auto; }
+                                h3 { color: #1f2937; }
+                                p, span { color: #4b5563; }
+                                .font-bold { font-weight: bold; }
+                                .text-lg { font-size: 1.125rem; }
+                                .text-sm { font-size: 0.875rem; }
+                                .mt-4 { margin-top: 1rem; }
+                                .pt-4 { padding-top: 1rem; }
+                                .border-t { border-top: 1px solid #e5e7eb; }
+                                .flex { display: flex; }
+                                .justify-between { justify-content: space-between; }
+                                .text-center { text-align: center; }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="receipt">${receiptContent}</div>
+                        </body>
+                    </html>
+                `], { type: 'text/html' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `ArcDigital_Receipt_Order${Math.max(0, ...JSON.parse(localStorage.getItem('sellerOrders') || '[]').map(o => o.id))}.html`;
+                link.click();
+            } catch (error) {
+                console.error('Error downloading receipt:', error);
+                showNotification('Failed to download receipt.');
+            }
+        }
+
+        // Show Notification
+        function showNotification(message) {
+            try {
+                document.querySelectorAll('.notification').forEach(n => n.remove());
+                const notification = document.createElement('div');
+                notification.className = 'notification fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center space-x-2 z-50';
+                notification.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>${message}</span>
+                `;
+                document.body.appendChild(notification);
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            } catch (error) {
+                console.error('Error showing notification:', error);
+            }
+        }
+
+        // Search and Filter
+        function filterProducts() {
+            try {
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+                const categoryFilter = document.getElementById('categoryFilter').value;
+                const filteredProducts = products.filter(product => {
+                    const matchesSearch = product.name.toLowerCase().includes(searchTerm);
+                    const matchesCategory = categoryFilter === 'all' || product.category === categoryFilter;
+                    return matchesSearch && matchesCategory && product.status !== false;
+                });
+                renderFilteredProducts(filteredProducts);
+            } catch (error) {
+                console.error('Error filtering products:', error);
+                showNotification('Failed to filter products.');
+            }
+        }
+
+        function renderFilteredProducts(filteredProducts) {
+            try {
+                const productsList = document.getElementById('productsList');
+                if (filteredProducts.length === 0) {
+                    productsList.innerHTML = '<p class="col-span-full text-center text-gray-500">No products match your search criteria</p>';
+                    return;
+                }
+                productsList.innerHTML = filteredProducts.map(product => `
+                    <div class="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition-shadow">
+                        <img src="${product.image || 'https://via.placeholder.com/600x400?text=No+Image'}" alt="${product.name}" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold text-gray-800">${product.name}</h3>
+                            <p class="text-sm text-gray-500 capitalize">${product.category}</p>
+                            <p class="text-lg font-bold text-gray-900">${currency === 'USD' ? '$' : 'L$'}${convertPrice(product.price).toFixed(2)}</p>
+                            <p class="text-sm text-gray-500">Rating: ${product.rating}/5</p>
+                            <p class="text-sm text-gray-500">Stock: ${product.stock !== undefined ? product.stock : 'N/A'}</p>
+                            <div class="mt-4 flex space-x-2">
+                                <button onclick="addToCart(${product.id})" class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition ${product.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}" ${product.stock === 0 ? 'disabled' : ''}>Add to Cart</button>
+                                <button class="chat-btn flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition" data-product-id="${product.id}">Chat</button>
+                            </div>
+                            <button class="track-order-btn mt-2 w-full bg-gray-600 text-white py-2 rounded-lg hover:bg-gray-700 transition">Track Order</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error rendering filtered products:', error);
+                showNotification('Failed to render filtered products.');
+            }
+        }
+    </script>
+</body>
+</html>
